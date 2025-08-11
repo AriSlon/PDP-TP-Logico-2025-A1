@@ -2,11 +2,12 @@
 
 ## Integrantes
 
-- Nombre y apellido integrante 1 (usuario github)
-- Nombre y apellido integrante 2 (usuario github)
-  
-... etc
-
+- Victoria Bello (Vibello)
+- Bruno Morra Diaz (BrunoMorraDiaz)
+- Lucas Gallard (LucasGallard)
+- Ariel Slonimsqui (AriSlon)
+- Valentino Lorenzo (ValentinoLorenzo)
+- 
 ## Consignas
 
 Este trabajo, a diferencia de los anteriores, tiene consignas abiertas con la intención de que tomen decisiones respecto a los predicados a desarrollar.
