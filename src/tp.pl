@@ -73,9 +73,11 @@ imagen(1, basica([kitty, keroppi])).
 imagen(2, brillante(kitty)).
 imagen(3, brillante(myMelody)).
 imagen(4, basica([])).
-imagen(5, rompecabezas()).
-imagen(6, rompecabezas()).
-imagen(7, rompecabezas()).
+imagen(5, rompecabezas(3)).
+imagen(6, rompecabezas(3)).
+imagen(7, rompecabezas(3)).
+
+imagen(10, rompecabezas(2)).
 
 %Hay 3 figuritas que conforman un rompecabezas de un restaurante: son la 5, la 6 y la 7.
 
@@ -142,15 +144,37 @@ figuritaEsValiosa(Figurita):-
 
 atractivo(Figurita, Atractivo):-
  imagen(Figurita, brillante(Personaje)),
- Atractivo is 5 * popularidad(Personaje, X).
+ popularidad(Personaje, X),
+ Atractivo is 5 * X.
 
 atractivo(Figurita, Atractivo):-
  imagen(Figurita, basica(Personajes)),
  findall(Nivel, (member(Personaje, Personajes), popularidad(Personaje, Nivel)), PopularidadDePersonajes),
  sumlist(PopularidadDePersonajes, Atractivo).
  
+atractivo(Figurita, Atractivo):-
+  imagen(Figurita, rompecabezas(2)),
+  Atractivo is 2.
 
+atractivo(Figurita, Atractivo):-
+  imagen(Figurita, rompecabezas(X)),
+  Atractivo is 0.
 
+imagenMasAtractivaQueTiene(Persona, Figurita):-
+  atractivo(Figurita, Atractivo1),
+  tieneFigurita(Persona, Figurita),
+  not(
+    (tieneFigurita(Persona, OtraFigurita), atractivo(OtraFigurita, Atractivo2), Atractivo1 < Atractivo2)).
+
+/* interesante(Persona, Paquete, Interes):-
+  findall(Atractivo, (member(Figurita, Paquete), 
+    not(tieneFigurita(Persona, Figurita)), atractivo(Figurita, Atractivo)), NivelAtractivo),
+  sumlist(NivelAtractivo, Interes).
+
+interesante(Persona, Paquete, Interes):-
+  figuritaEsValiosa(Figurita),
+  Interes is Interes + 20.
+ */
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Pruebas
