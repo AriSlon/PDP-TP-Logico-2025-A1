@@ -68,12 +68,14 @@ popularidad(myMelody, 3).
 popularidad(littleTwinStars, 2).
 popularidad(kuromi, 5).
 
-
-%imagen(1, basica([kitty, keroppi])).
-%imagen(2, brillante(kitty)).
-%imagen(3, brillante(myMelody)).
-%imagen(4, basica([])).
-%imagen(5, rompecabezas()).
+%% imagen(numeroFigu, tipo(personaje))
+imagen(1, basica([kitty, keroppi])).
+imagen(2, brillante(kitty)).
+imagen(3, brillante(myMelody)).
+imagen(4, basica([])).
+imagen(5, rompecabezas()).
+imagen(6, rompecabezas()).
+imagen(7, rompecabezas()).
 
 %Hay 3 figuritas que conforman un rompecabezas de un restaurante: son la 5, la 6 y la 7.
 
@@ -92,7 +94,7 @@ tieneFigurita(Persona, Figurita):-
 
 %Relacionar a una persona con una figurita si la tiene repetida, que se cumple cuando consiguió la figurita en cuestión más de una vez.
 tieneFiguritaSinLaFiguritaConsultada(Persona, Figurita):-
-  leyo(Persona, UnaFigurita),
+  tieneFigurita(Persona, UnaFigurita),
   Figurita \= UnaFigurita.
 
 tieneRepetida(Persona, Figurita):-
@@ -132,12 +134,24 @@ esRara(Figurita):-
 %Si se trata de una imagen brillante, su atractivo es 5 multiplicado por la popularidad del personaje de la imagen, mientras que para las básicas es la suma de la popularidad de cada personaje que aparezca.
 %Si se trata de una parte de un rompecabezas, el atractivo es 2 si el rompecabezas tiene hasta 2 partes; si tiene más partes su atractivo es 0.
 
-%atractivo(Figurita, Atractivo):-
-% imagen(Figurita, brillante(Personaje)),
-% Atractivo is 5 * popularidad(Personaje,X)
-% atractivo(Figurita, Atractivo):-
-% imagen(Figurita,basica(Personajes)),
- % findall(Popularidad, 
+figuritaEsValiosa(Figurita):-
+  esRara(Figurita).
+
+figuritaEsValiosa(Figurita):-
+  atractivo(Figurita, Atractivo) > 7.
+
+atractivo(Figurita, Atractivo):-
+ imagen(Figurita, brillante(Personaje)),
+ Atractivo is 5 * popularidad(Personaje, X).
+
+atractivo(Figurita, Atractivo):-
+ imagen(Figurita, basica(Personajes)),
+ findall(Nivel, (member(Personaje, Personajes), popularidad(Personaje, Nivel)), PopularidadDePersonajes),
+ sumlist(PopularidadDePersonajes, Atractivo).
+ 
+
+
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Pruebas
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
