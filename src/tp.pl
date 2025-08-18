@@ -130,7 +130,7 @@ conseguirEnPrimerosPaquetes(Persona, Figurita):-
 
 esRara(Figurita):-
   persona(Persona),
-  forall(persona(Persona),not(conseguirEnPrimerosPaquetes(Persona, Figurita))).
+  forall(persona(Persona),not(conseguirEnPrimerosPaquetes(Persona, Figurita))). %no funciona con el test linea 209
 
 esRara(Figurita):-
   findall(Persona, persona(Persona),  personas), %lista de todas las personas.
@@ -211,6 +211,53 @@ test('una figurita es rara si nadie la consiguió en los primeros 2 paquetes que
 
 test('una figurita no es rara si alguien la consiguió en los primeros 2 paquetes que abrió o si alguien la tiene repetida', fail):-
   esRara(1).
+
+test('cuales son brilantes',set(X==[2,3])):-
+  imagen(x,brillantes(_)).
+
+test('hay basica',nondet):-
+  imagen(Figurita,basica(_)).
+
+test('cuales son de un rompecabeza',set(X==[5,6,7])):-
+  imagen(X,rompecabeza(_)).
+
+test('es valiosa la figura 4?',nondet):-
+  figuritaEsValiosa(Figurita).
+
+test('es valiosa la figura 5?',fail):-
+  figuritaEsValiosa(Figurita).
+
+test('es valiosa la figura 1?', nondet):-
+  figuritaEsValiosa(Figurita).
+
+/*
+test('cuan interesante para Flor paq 1 figurita',set(X==[8])):-
+  interesante(?).
+
+test('cuan interesante para Toto paq 1 figurita',set(X==[0])):-
+  interesante(?).
+
+test('cuan interesante para Juanchi paq con 3,7,1 figurita',set(X==[43])):-
+  interesante(?).
+
+test('cuan interesante para Lala canje recibe de Flor la 2 y la 5 a cambio de la 1',set(X==[45])):-
+  interesante(?).
+
+test('cuan interesante para Flor canje recibe de Lala la 1 a cambio de la 2 y 5',set(X==[8])):-
+  interesante(?).
+
+test('negocio Pablo canjea 1 por 5 con Lala',nondet):-
+  negocio(?).
+
+test('negocio Toto canjea 2 por 6 con Pablito',fail):-
+  negocio(?).
+
+test('que figura necesita con urgencia Andy?',set(X==[9])):-
+  necesitaUrgente(?).
+
+test('Flor necesita con urgencia la figura 6??',nondet):-
+  necesitaUrgente(?).
+*/
 
 %% Testeo de consultas que esperan que sean ciertas para individuos puntuales
 test(unoEsMenorQueDos, nondet):-
