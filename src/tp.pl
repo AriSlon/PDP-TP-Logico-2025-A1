@@ -79,6 +79,19 @@ imagen(7, rompecabezas(3)).
 
 imagen(10, rompecabezas(2)).
 
+
+
+
+% -------------------------------
+
+% Generador de personas.
+persona(Persona):-
+  intercambiar(_, Persona, _).
+persona(Persona):-
+  intercambiar(Persona, _, _).
+persona(Persona):-
+  conseguir(Persona, _, _).
+
 %Hay 3 figuritas que conforman un rompecabezas de un restaurante: son la 5, la 6 y la 7.
 
 
@@ -95,26 +108,21 @@ tieneFigurita(Persona, Figurita):-
   conseguir(Persona, _, Figurita).
 
 %Relacionar a una persona con una figurita si la tiene repetida, que se cumple cuando consiguió la figurita en cuestión más de una vez.
-tieneFiguritaSinLaFiguritaConsultada(Persona, Figurita):-
-  tieneFigurita(Persona, UnaFigurita),
-  Figurita \= UnaFigurita.
+%tieneFiguritaSinLaFiguritaConsultada(Persona, Figurita):-
+ % tieneFigurita(Persona, UnaFigurita),
+  %Figurita \= UnaFigurita.
 
-tieneRepetida(Persona, Figurita):-
-  tieneFigurita(Persona, Figurita),
-  tieneFiguritaSinLaFiguritaConsultada(Persona, Figurita),
-  Figurita = OtraFigurita.
+tieneRepetida(Persona, Figurita) :-
+    tieneFigurita(Persona, Figurita),          % instanciamos Figurita
+    findall(1, tieneFigurita(Persona, Figurita), Lista),
+    sum_list(Lista, Cantidad),
+    Cantidad > 1. 
 
 %Saber si una figurita es rara, que se cumple ante alguna de estas condiciones:
   % a. nadie la consiguió en los primeros 2 paquetes que abrió,
   % b. menos de la mitad de las personas que coleccionan las figuritas la consiguieron, y nadie la tiene repetida.
 
-%%Generador de personas.
-persona(Persona):-
-  intercambiar(_, Persona, _).
-persona(Persona):-
-  intercambiar(Persona, _, _).
-persona(Persona):-
-  conseguir(Persona, _, _).
+
 
 conseguirEnPrimerosPaquetes(Persona, Figurita):-
   conseguir(Persona, 1, Figurita),
@@ -183,25 +191,25 @@ interesante(Persona, Paquete, Interes):-
 :- begin_tests(tp).
 
 %% Tests de referencia, borrar cuando implementen los suyos
-test(bobbyTieneFiguritas, set(X == [1,3, 4, 5, 6, 7])):-
+test('se puede consultar cuales figuritas tiene bobby', set(X == [1,3, 4, 5, 6, 7])):-
   tieneFigurita(bobby, X).
 
-test(lalaTieneFiguritas, set(X == [1, 3, 5, 7])):-
+test('se puede consultar cuales figuritas tiene lala', set(X == [1, 3, 5, 7])):-
   tieneFigurita(lala, X).
 
-test(juanchiTieneFiguritas, fail):-
+test('alguien que no consiguio o intercambio figuritas, no tiene figuritas', fail):-
   tieneFigurita(juanchi, X).
 
-test(cualTieneFlorRepetida, set(X == [5])):-
+test('se puede consultar cuales figuritas repetidas tiene flor', set(X == [5])):-
   tieneRepetida(flor, X).
 
-test(andyTieneRepetidas, nondet):-
+test('alguien que consiguio o intercambio las mismas figuritas, tiene figuritas repetidas', nondet):-
   tieneRepetida(andy, 1).
 
-test(laFigurita8EsRara, nondet):-
+test('una figurita es rara si nadie la consiguió en los primeros 2 paquetes que abrió', nondet):-
   esRara(8).
 
-test(laFigurita1EsRara, fail):-
+test('una figurita no es rara si alguien la consiguió en los primeros 2 paquetes que abrió o si alguien la tiene repetida', fail):-
   esRara(1).
 
 %% Testeo de consultas que esperan que sean ciertas para individuos puntuales
