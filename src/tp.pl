@@ -272,4 +272,3 @@ test(numerosQueEstanEntre1y3, set(X == [1, 2, 3])):-
   between(1, 3, X).
 
 :- end_tests(tp).
-
