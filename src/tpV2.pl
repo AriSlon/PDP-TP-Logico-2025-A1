@@ -34,8 +34,11 @@ tener(lala, 7, paquete(1)).
 tener(lala, 1, paquete(1)).
 tener(lala, 5, intercambio(pablito)).
 
+tener(pablito, 1, intercambio(lala)).
+
 tener(toto, 1, paquete(1)).
 tener(toto, 6, intercambio(pablito)).
+
 
 
 % -------------------------------
@@ -71,12 +74,14 @@ esRara(Figurita):-
   figurita(Figurita), %%Inversibilidad (?)
   forall(tieneFigurita(Persona, Figurita), not(tenerEnPrimerosPaquetes(Persona, Figurita))).
 
-esRara(Figurita):- %%REVISAR PREDICADOS GENERADORES.
+esRara(Figurita):- %Preguntar sobre uso de list_to_set. Pregutnar si se debe tener en cuenta a Juanchi, ya que de eso depende si el test ¿Es valiosa la figurita 4? sea true.
   figurita(Figurita),
-  findall(Persona, persona(Persona), listaPersonas),
-  length(listaPersonas, TamanioListaPersonas),
-  findall(OtraPersona, tieneFigurita(OtraPersona, Figurita), listaPersonasConLaFigurita),
-  length(listaPersonasConLaFigurita, TamanioListaPersonasConLaFigurita),
+  findall(Persona, persona(Persona), ListaPersonas),
+  findall(OtraPersona, tieneFigurita(OtraPersona, Figurita), ListaPersonasConLaFigurita),
+  list_to_set(ListaPersonas, ListaPersonasSinRepetidos),
+  list_to_set(ListaPersonasConLaFigurita, ListaPersonasConLaFiguritaSinRepetidos),
+  length(ListaPersonasSinRepetidos, TamanioListaPersonas),
+  length(ListaPersonasConLaFiguritaSinRepetidos, TamanioListaPersonasConLaFigurita),
   TamanioListaPersonas/2 > TamanioListaPersonasConLaFigurita,
   forall(persona(Persona), not(tieneRepetida(Persona, Figurita))).
 
@@ -100,11 +105,6 @@ imagen(6, rompecabezas(3, restaurante)).
 imagen(7, rompecabezas(3, restaurante)).
 imagen(8, basica([kitty, cinnamoroll, badtzMaru, keroppi, pompompurin, gudetama, myMelody, littleTwinStars, kuromi])).
 
-%A partir de esta nueva información, definir un predicado que permita saber si una figurita es valiosa, que se cumple si es rara o si el nivel de atractivo de su imagen es mayor a 7.
-
-%Si se trata de una imagen brillante, su atractivo es 5 multiplicado por la popularidad del personaje de la imagen, mientras que para las básicas es la suma de la popularidad de cada personaje que aparezca.
-
-%Si se trata de una parte de un rompecabezas, el atractivo es 2 si el rompecabezas tiene hasta 2 partes; si tiene más partes su atractivo es 0.
 personaje(Personaje):-
   popularidad(Personaje, _).
 
@@ -120,11 +120,9 @@ atractivo(Figurita, Atractivo):-
   popularidad(Personaje, Popularidad),
   Atractivo is 5 * Popularidad.
 
-atractivo(Figurita, Atractivo):-
+atractivo(Figurita, Atractivo):- %%Para la imagen 4, el atractivo tira false, porque no hay personajes. Preguntar que se hace con este caso.
   imagen(Figurita, basica(ListaDePersonajes)),
-  findall(Popularidad, 
-         (member(Personaje, ListaDePersonajes), popularidad(Personaje, Popularidad)), 
-          ListaDePopularidades),
+  findall(Popularidad,   (member(Personaje, ListaDePersonajes), popularidad(Personaje, Popularidad)), ListaDePopularidades),
   sum_list(ListaDePopularidades, PopularidadTotal),
   Atractivo is PopularidadTotal.
 
@@ -133,9 +131,28 @@ atractivo(Figurita, Atractivo):-
   NumeroDePiezas =< 2,
   Atractivo is 2.
 
+atractivo(Figurita, Atractivo):-
+  imagen(Figurita, rompecabezas(NumeroDePiezas,_)),
+  NumeroDePiezas > 2,
+  Atractivo is 0.
+
+%Relacionar a una persona con la imagen más atractiva de las figuritas que tiene.
+
+imagenMasAtractiva(Persona, Imagen):-
+  findall(Atractivo, (tieneFigurita(Persona, Figurita), atractivo(Figurita, Atractivo)), ListaDeAtractivos),
+  max_member(MayorAtractivo, ListaDeAtractivos),
+  atractivo(FiguritaConImagenDeMayorAtractivo, MayorAtractivo),
+  imagen(FiguritaConImagenDeMayorAtractivo, Imagen).
+
+%Para una persona, dado un paquete con figuritas o un canje posible con otra persona (en el que se detalla las figuritas que entrega cada uno) saber qué tan interesante le resulta, lo que se calcula como la sumatoria del atractivo de las imágenes de las figuritas que recibe la persona y que no tenga, más un plus de 20 puntos si allí se incluye alguna figurita rara.
+
+%interesante(Persona, Paquete, NiverDeIntere):-
+
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Pruebas
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 
 :- begin_tests(tp).
 
@@ -147,7 +164,7 @@ test('se puede consultar cuales figuritas tiene lala', set(X == [1, 3, 5, 7])):-
   tieneFigurita(lala, X).
 
 test('alguien que no consiguio o intercambio figuritas, no tiene figuritas', fail):-
-  tieneFigurita(juanchi, X).
+  tieneFigurita(juanchi, _).
 
 test('una figurita es rara si nadie la consiguió en los primeros 2 paquetes que abrió', nondet):-
   esRara(8).
@@ -164,7 +181,7 @@ test('se puede consultar si hay figuritas basicas',nondet):-
 test('se puede consultar cuales figuritas arman un rompecabezas de restaurante', set(X == [5,6,7])):-
   imagen(X, rompecabezas(_, restaurante)).
 
-test('una figurita rara es valiosa', nondet):-
+test('una figurita rara es valiosa', nondet):- %Falla por que no se tiene en cuenta a juanchi como coleccionista.
   esValiosa(4).
 
 test('una figurita que no es rara ni su atractivo es mayor a 7 no es valiosa', fail):-
@@ -187,4 +204,4 @@ test(numerosQueEstanEntre1y3, set(X == [1, 2, 3])):-
 
 
 :- end_tests(tp).
-
+ 
