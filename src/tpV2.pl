@@ -6,38 +6,38 @@
 %tener(persona, nroFigurita, paquete(nroPaquete))
 %tener(persona, nroFigurita, intercambio(quienSeLoDio))
 
-tener(andy, 2, paquete(1)).
-tener(andy, 4, paquete(1)).
-tener(andy, 6, paquete(2)).
-tener(andy, 7, paquete(2)).
-tener(andy, 8, paquete(3)).
-tener(andy, 1, paquete(3)).
-tener(andy, 3, paquete(3)).
-tener(andy, 5, paquete(3)).
-tener(andy, 1, intercambio(flor)).
+tener(andy, 2, nroPaquete(1)).
+tener(andy, 4, nroPaquete(1)).
+tener(andy, 6, nroPaquete(2)).
+tener(andy, 7, nroPaquete(2)).
+tener(andy, 8, nroPaquete(3)).
+tener(andy, 1, nroPaquete(3)).
+tener(andy, 3, nroPaquete(3)).
+tener(andy, 5, nroPaquete(3)).
+tener(andy, 1, dador(flor)).
 
-tener(flor, 5, paquete(1)).
-tener(flor, 5, paquete(2)).
-tener(flor, 4, intercambio(andy)).
-tener(flor, 7, intercambio(andy)).
-tener(flor, 2, intercambio(bobby)).
+tener(flor, 5, nroPaquete(1)).
+tener(flor, 5, nroPaquete(2)).
+tener(flor, 4, dador(andy)).
+tener(flor, 7, dador(andy)).
+tener(flor, 2, dador(bobby)).
 
-tener(bobby, 3, paquete(1)).
-tener(bobby, 5, paquete(1)).
-tener(bobby, 7, paquete(2)).
-tener(bobby, 1, intercambio(flor)).
-tener(bobby, 4, intercambio(flor)).
-tener(bobby, 6, intercambio(flor)).
+tener(bobby, 3, nroPaquete(1)).
+tener(bobby, 5, nroPaquete(1)).
+tener(bobby, 7, nroPaquete(2)).
+tener(bobby, 1, dador(flor)).
+tener(bobby, 4, dador(flor)).
+tener(bobby, 6, dador(flor)).
 
-tener(lala, 3, paquete(1)).
-tener(lala, 7, paquete(1)).
-tener(lala, 1, paquete(1)).
-tener(lala, 5, intercambio(pablito)).
+tener(lala, 3, nroPaquete(1)).
+tener(lala, 7, nroPaquete(1)).
+tener(lala, 1, nroPaquete(1)).
+tener(lala, 5, dador(pablito)).
 
-tener(pablito, 1, intercambio(lala)).
+tener(pablito, 1, dador(lala)).
 
-tener(toto, 1, paquete(1)).
-tener(toto, 6, intercambio(pablito)).
+tener(toto, 1, nroPaquete(1)).
+tener(toto, 6, dador(pablito)).
 
 
 
@@ -67,7 +67,7 @@ figurita(Figurita):-
   tener(_, Figurita, _).
 
 tenerEnPrimerosPaquetes(Persona, Figurita) :-
-  tener(Persona, Figurita, paquete(Numero)),
+  tener(Persona, Figurita, nroPaquete(Numero)),
   Numero =< 2.
 
 esRara(Figurita):-
@@ -146,8 +146,23 @@ imagenMasAtractiva(Persona, Imagen):-
 
 %Para una persona, dado un paquete con figuritas o un canje posible con otra persona (en el que se detalla las figuritas que entrega cada uno) saber qué tan interesante le resulta, lo que se calcula como la sumatoria del atractivo de las imágenes de las figuritas que recibe la persona y que no tenga, más un plus de 20 puntos si allí se incluye alguna figurita rara.
 
-%interesante(Persona, Paquete, NiverDeIntere):-
+%paquete([figuritas])
+%intercambio(dador, [recibidas], [entregadas])
 
+%interesante(Persona, paqueteDeFiguritas(Paquete), NiverDeInteres):-
+ % findall(Atractivo, (member(Figurita, Paquete),  not(tieneFigurita(Persona, Figurita)), atractivo(Figurita, Atractivo)), listaDeAtractivos).
+
+
+%Queremos hacer un análisis elemental sobre canjes posibles y paquetes nuevos, que consiste en ver si es válido, lo que implica que ambas personas tienen las figuritas que dicen dar en el caso de un canje, y que las figuritas existen en el album en el caso de un paquete.
+
+esValido(_, paquete(Figuritas)):-
+  forall(member(Figurita, Figuritas), figurita(Figurita)).
+
+
+esValido(Persona, canje(Dador, FiguritasRecibidas, FiguritasEntregadas)):-
+  persona(Persona), %%Para que sea inversible el primer parametro.
+  forall(member(FiguritaEntregada, FiguritasEntregadas), tieneFigurita(Persona, FiguritaEntregada)),
+  forall(member(FiguritaRecibida, FiguritasRecibidas), tieneFigurita(Dador, FiguritaRecibida)).
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Pruebas
@@ -190,6 +205,18 @@ test('una figurita que no es rara ni su atractivo es mayor a 7 no es valiosa', f
 test('una figurita que su atractivo es mayor a 7 es valiosa', nondet):-
   esValiosa(1).
 
+test('una paquete nuevo es valido si todas las figuritas que vienen en él estan en el album', nondet):-
+  esValido(_, paquete([1,2,3,4,5])).
+
+test('una paquete nuevo no es valido si una de las figuritas que vienen en él no esta el album', false):-
+  esValido(_, paquete([1,2,200,4])).
+
+test('una paquete nuevo no es valido si algunas de las figuritas que vienen en él no estan el album', false):-
+  esValido(_, paquete([1,2,200,7, 10000])).
+
+test('una canje es valido si todas las figuritas dadas y todas las figuritas recibidas estan en posesion de quienes aprticipan en el canje ', nondet):-
+  esValido(andy, canje(flor, [5,7,2], [4,1,3])).
+
 %% Testeo de consultas que esperan que sean ciertas para individuos puntuales
 test(unoEsMenorQueDos, nondet):-
   1 < 2.
@@ -204,4 +231,4 @@ test(numerosQueEstanEntre1y3, set(X == [1, 2, 3])):-
 
 
 :- end_tests(tp).
- 
+
