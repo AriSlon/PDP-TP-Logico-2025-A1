@@ -153,11 +153,46 @@ imagenMasAtractiva(Persona, Imagen):-
 %Para una persona, dado un paquete con figuritas o un canje posible con otra persona (en el que se detalla las figuritas que entrega cada uno) saber qué tan interesante le resulta, lo que se calcula como la sumatoria del atractivo de las imágenes de las figuritas que recibe la persona y que no tenga, más un plus de 20 puntos si allí se incluye alguna figurita rara.
 
 %paquete([figuritas])
-%intercambio(dador, [recibidas], [entregadas])
+%canje(dador, [recibidas], [entregadas])
 
-%interesante(Persona, paqueteDeFiguritas(Paquete), NiverDeInteres):-
-% findall(Atractivo, (member(Figurita, Paquete),  not(tieneFigurita(Persona, Figurita)), atractivo(Figurita, Atractivo)), listaDeAtractivos).
 
+interesante(Persona, paqueteDeFiguritas(Paquete), NivelDeInteres):-
+  member(Figurita, Paquete),
+  esRara(Figurita),
+  findall(Atractivo, (member(Figurita, Paquete),  not(tieneFigurita(Persona, Figurita)), atractivo(Figurita, Atractivo)), ListaDeAtractivos),
+  sum_list(ListaDeAtractivos, TotalAtractivos),  
+  NivelDeInteres is TotalAtractivos + 20.
+
+
+interesante(Persona, canje(_, FiguritasRecibidas, _), NivelDeInteres):-
+  member(Figurita, FiguritasRecibidas),
+  esRara(Figurita),
+  findall(Atractivo, (member(Figurita, FiguritasRecibidas),  not(tieneFigurita(Persona, Figurita)), atractivo(Figurita, Atractivo)),ListaDeAtractivos),
+  sum_list(ListaDeAtractivos, TotalAtractivos),
+  NivelDeInteres is TotalAtractivos + 20.
+
+
+interesante(Persona, paqueteDeFiguritas(Paquete), NivelDeInteres):-
+  forall(member(Figurita, Paquete), not(esRara(Figurita))),
+  findall(Atractivo, (member(Figurita, Paquete),  not(tieneFigurita(Persona, Figurita)),  atractivo(Figurita, Atractivo)), ListaDeAtractivos),
+  sum_list(ListaDeAtractivos, NivelDeInteres).  
+
+
+interesante(Persona, canje(_, FiguritasRecibidas, _), NivelDeInteres):-
+  forall(member(Figurita, FiguritasRecibidas), not(esRara(Figurita))),
+  findall(Atractivo, (member(Figurita, FiguritasRecibidas),  not(tieneFigurita(Persona, Figurita)), atractivo(Figurita, Atractivo)),ListaDeAtractivos),
+  sum_list(ListaDeAtractivos, NivelDeInteres).
+
+
+/*
+interesante(Persona, paqueteDeFiguritas(Paquete), NivelDeInteres):-
+  findall(Atractivo, (member(Figurita, Paquete),  not(tieneFigurita(Persona, Figurita)), atractivo(Figurita, Atractivo)),ListaDeAtractivos),
+  sum_list(ListaDeAtractivos, NivelDeInteres).
+
+interesante(Persona, canje(_, [FiguritasRecibidas], _), NivelDeInteres):-
+  findall(Atractivo, (member(Figurita, FiguritasRecibidas),  not(tieneFigurita(Persona, Figurita)), atractivo(Figurita, Atractivo)),ListaDeAtractivos),
+  sum_list(ListaDeAtractivos, NivelDeInteres).
+*/
 
 %Queremos hacer un análisis elemental sobre canjes posibles y paquetes nuevos, que consiste en ver si es válido, lo que implica que ambas personas tienen las figuritas que dicen dar en el caso de un canje, y %que las figuritas existen en el album en el caso de un paquete.
 
@@ -224,6 +259,21 @@ test('una paquete nuevo no es valido si algunas de las figuritas que vienen en �
 
 test('una canje es valido si todas las figuritas dadas y todas las figuritas recibidas estan en posesion de quienes aprticipan en el canje ', nondet):-
   esValido(andy, canje(flor, [5,7,2], [4,1,3])).
+
+test('cuan interesante para Flor paq 1 figurita',set(X == [8])):-
+  interesante(flor, paqueteDeFiguritas([1]), X).
+
+test('cuan interesante para Toto paq 1 figurita',set(X == [0])):-
+  interesante(toto, paqueteDeFiguritas([1]), X).
+
+test('cuan interesante para Juanchi paq con 3,7,1 figurita', set(X == [23])):-
+  interesante(juanchi, paqueteDeFiguritas([3,7,1]), X).
+
+test('cuan interesante para Lala recibe canje de Flor la 2 y la 5 a cambio de la 1', set(X == [45])):-
+  interesante(lala, canje(flor, [2, 5], [1]), X).
+
+test('cuan interesante para Flor recibe canje de Lala la 1 a cambio de la 2 y 5', set(X == [8])):-
+  interesante(flor, canje(lala, [1], [2, 5]), X).
 
 %% Testeo de consultas que esperan que sean ciertas para individuos puntuales
 test(unoEsMenorQueDos, nondet):-
