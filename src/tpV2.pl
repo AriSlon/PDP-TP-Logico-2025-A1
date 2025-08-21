@@ -61,6 +61,7 @@ imagen(6, rompecabezas(3, restaurante)).
 imagen(7, rompecabezas(3, restaurante)).
 imagen(8, basica([kitty, cinnamoroll, badtzMaru, keroppi, pompompurin, gudetama, myMelody, littleTwinStars, kuromi])).
 
+figurita(9). %agrego la novena figurita que sirve para uno de los tests del punto 10
 % -------------------------------
 
 %Saber qué figuritas tiene una persona. Una persona tiene una figurita si fue recibida de otra persona o la consiguió sacándola de un paquete. No importa lo que haya entregado, eso quedó en el pasado.
@@ -184,16 +185,6 @@ interesante(Persona, canje(_, FiguritasRecibidas, _), NivelDeInteres):-
   sum_list(ListaDeAtractivos, NivelDeInteres).
 
 
-/*
-interesante(Persona, paqueteDeFiguritas(Paquete), NivelDeInteres):-
-  findall(Atractivo, (member(Figurita, Paquete),  not(tieneFigurita(Persona, Figurita)), atractivo(Figurita, Atractivo)),ListaDeAtractivos),
-  sum_list(ListaDeAtractivos, NivelDeInteres).
-
-interesante(Persona, canje(_, [FiguritasRecibidas], _), NivelDeInteres):-
-  findall(Atractivo, (member(Figurita, FiguritasRecibidas),  not(tieneFigurita(Persona, Figurita)), atractivo(Figurita, Atractivo)),ListaDeAtractivos),
-  sum_list(ListaDeAtractivos, NivelDeInteres).
-*/
-
 %Queremos hacer un análisis elemental sobre canjes posibles y paquetes nuevos, que consiste en ver si es válido, lo que implica que ambas personas tienen las figuritas que dicen dar en el caso de un canje, y %que las figuritas existen en el album en el caso de un paquete.
 
 tieneFiguritas(Persona, Figuritas):- %No es inversible para el segundo parametro.
@@ -206,6 +197,44 @@ esValido(_, paquete(Figuritas)):-
 esValido(Persona, canje(Dador, FiguritasRecibidas, FiguritasEntregadas)):-
   tieneFiguritas(Persona, FiguritasEntregadas),
   tieneFiguritas(Dador, FiguritasRecibidas).
+
+%Verificar si una persona hace negocio con un canje, si a partir de dicho canje consigue alguna figurita valiosa, 
+% y todas las figuritas que le da a la otra persona en ese canje no son valiosas.
+
+haceNegocio(Persona, canje(Dador, FiguritasRecibidas, FiguritasEntregadas)):-
+  member(Figurita, FiguritasRecibidas),
+  esValiosa(Figurita),
+  forall(member(Figurita, FiguritasEntregadas), not(esValiosa(Figurita))).
+  
+%Saber si una persona necesita con urgencia una figurita, lo cual se cumple si le falta esa 
+% figurita y… 
+%- o bien ya consiguió todas las restantes figuritas del álbum, 
+%- o bien forma parte de un mismo rompecabezas de otra figurita que sí consiguió.
+
+/*
+tieneTodasLasFiguritas(Persona, Figurita):-
+  persona(Persona),
+  forall(member(Figurita, [1, 2, 3, 4, 5, 6, 7, 8, 9]), tieneFigurita(Persona, Figurita)).
+
+
+findall(Figurita, (member(Figurita, [1, 2, 3, 4, 5, 6, 7, 8, 9]), not(tieneFigurita(Persona, Figurita))), FiguritasFaltantes),
+
+faltaUrgencia(Persona, Figurita):-
+  figurita(Figurita),
+  not(tieneFigurita(Persona, Figurita)).
+*/
+%- o bien ya consiguió todas las restantes figuritas del álbum,
+faltaUrgencia(Persona, FiguritaFaltante):-
+  figurita(FiguritaFaltante),
+  findall(Figurita, (figurita(Figurita), not(tieneFigurita(Persona, Figurita))), FiguritasFaltantes), %Deberia dar una lista con todas las figuritas que le faltan a esa persona
+  length(FiguritasFaltantes, CuantasLeFaltan),
+  CuantasLeFaltan is 1. %Verifica que solo le falte una figurita para que sea urgente
+
+%- o bien forma parte de un mismo rompecabezas de otra figurita que sí consiguió.
+faltaUrgencia(Persona, FiguritaFaltante):-
+  figurita(FiguritaFaltante),
+  imagen(FiguritaFaltante, rompecabezas(_, _)),
+  not(tieneFigurita(Persona, FiguritaFaltante)). %Esta devuelve todas las figuritas que le faltan si forman parte del rompecabezas, habria que agregar que la figurita faltante sea la ultima para completar el rompecabezas como condicion
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Pruebas
@@ -275,6 +304,12 @@ test('cuan interesante para Lala recibe canje de Flor la 2 y la 5 a cambio de la
 test('cuan interesante para Flor recibe canje de Lala la 1 a cambio de la 2 y 5', set(X == [8])):-
   interesante(flor, canje(lala, [1], [2, 5]), X).
 
+test('pablito hace negocio canjeando la 1 por la 5 con lala', nondet):-
+  haceNegocio(pablito, canje(lala, [1], [5])).
+
+test('toto hace negocio canjeando la 2 por la 6 con pablito', fail):-
+  haceNegocio(toto, canje(pablito, [6], [2])).
+
 %% Testeo de consultas que esperan que sean ciertas para individuos puntuales
 test(unoEsMenorQueDos, nondet):-
   1 < 2.
@@ -289,4 +324,3 @@ test(numerosQueEstanEntre1y3, set(X == [1, 2, 3])):-
 
 
 :- end_tests(tp).
-
