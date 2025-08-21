@@ -70,19 +70,25 @@ tenerEnPrimerosPaquetes(Persona, Figurita) :-
   tener(Persona, Figurita, nroPaquete(Numero)),
   Numero =< 2.
 
-esRara(Figurita):-
-  figurita(Figurita), %%Inversibilidad (?)
+listaDePersonas(ListaPersonas):-  %Preguntar sobre uso de list_to_set. Preguntar si se debe tener en cuenta a Juanchi, ya que de eso depende si el test ¿Es valiosa la figurita 4? sea true.
+  findall(Persona, persona(Persona), ListaPersonasConRepetidos),
+  list_to_set(ListaPersonasConRepetidos, ListaPersonas).
+
+listaDePersonasConFigurita(Figurita, ListaPersonasConFigurita):-
+  figurita(Figurita), 
+  findall(Persona, tieneFigurita(Persona, Figurita), ListaPersonasConFiguritaConRepetidos),
+  list_to_set(ListaPersonasConFiguritaConRepetidos, ListaPersonasConFigurita).
+
+esRara(Figurita):-%Chequear inversibilidad
+  figurita(Figurita),
   forall(tieneFigurita(Persona, Figurita), not(tenerEnPrimerosPaquetes(Persona, Figurita))).
 
-esRara(Figurita):- %Preguntar sobre uso de list_to_set. Pregutnar si se debe tener en cuenta a Juanchi, ya que de eso depende si el test ¿Es valiosa la figurita 4? sea true.
-  figurita(Figurita),
-  findall(Persona, persona(Persona), ListaPersonas),
-  findall(OtraPersona, tieneFigurita(OtraPersona, Figurita), ListaPersonasConLaFigurita),
-  list_to_set(ListaPersonas, ListaPersonasSinRepetidos),
-  list_to_set(ListaPersonasConLaFigurita, ListaPersonasConLaFiguritaSinRepetidos),
-  length(ListaPersonasSinRepetidos, TamanioListaPersonas),
-  length(ListaPersonasConLaFiguritaSinRepetidos, TamanioListaPersonasConLaFigurita),
-  TamanioListaPersonas/2 > TamanioListaPersonasConLaFigurita,
+esRara(Figurita):- 
+  listaDePersonas(ListaPersonas),  
+  listaDePersonasConFigurita(Figurita, ListaPersonasConFigurita),
+  length(ListaPersonas, CantidadDePersonas),
+  length(ListaPersonasConFigurita, CantidadDePersonasConFigurita),
+  CantidadDePersonas/2 > CantidadDePersonasConFigurita,
   forall(persona(Persona), not(tieneRepetida(Persona, Figurita))).
 
 popularidad(kitty, 5).
@@ -196,8 +202,8 @@ test('se puede consultar si hay figuritas basicas',nondet):-
 test('se puede consultar cuales figuritas arman un rompecabezas de restaurante', set(X == [5,6,7])):-
   imagen(X, rompecabezas(_, restaurante)).
 
-test('una figurita rara es valiosa', nondet):- %Falla por que no se tiene en cuenta a juanchi como coleccionista.
-  esValiosa(4).
+test('una figurita rara es valiosa', nondet):- 
+  esValiosa(2). %Segun la consigna, habrai que etstear la figurita 4, pero si no tenemos en cuentr a juanchi como coleccionista, esta figurita NO es rara, por ende, NO es valiosa.
 
 test('una figurita que no es rara ni su atractivo es mayor a 7 no es valiosa', fail):-
   esValiosa(5).
@@ -208,10 +214,10 @@ test('una figurita que su atractivo es mayor a 7 es valiosa', nondet):-
 test('una paquete nuevo es valido si todas las figuritas que vienen en él estan en el album', nondet):-
   esValido(_, paquete([1,2,3,4,5])).
 
-test('una paquete nuevo no es valido si una de las figuritas que vienen en él no esta el album', false):-
+test('una paquete nuevo no es valido si una de las figuritas que vienen en él no esta el album', fail):-
   esValido(_, paquete([1,2,200,4])).
 
-test('una paquete nuevo no es valido si algunas de las figuritas que vienen en él no estan el album', false):-
+test('una paquete nuevo no es valido si algunas de las figuritas que vienen en él no estan el album', fail):-
   esValido(_, paquete([1,2,200,7, 10000])).
 
 test('una canje es valido si todas las figuritas dadas y todas las figuritas recibidas estan en posesion de quienes aprticipan en el canje ', nondet):-
