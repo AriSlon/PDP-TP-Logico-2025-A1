@@ -3,41 +3,41 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
-%tener(persona, nroFigurita, paquete(nroPaquete))
-%tener(persona, nroFigurita, intercambio(quienSeLoDio))
+%tiene(persona, nroFigurita, paquete(nroPaquete))
+%tiene(persona, nroFigurita, intercambio(quienSeLoDio))
 
-tener(andy, 2, nroPaquete(1)).
-tener(andy, 4, nroPaquete(1)).
-tener(andy, 6, nroPaquete(2)).
-tener(andy, 7, nroPaquete(2)).
-tener(andy, 8, nroPaquete(3)).
-tener(andy, 1, nroPaquete(3)).
-tener(andy, 3, nroPaquete(3)).
-tener(andy, 5, nroPaquete(3)).
-tener(andy, 1, dador(flor)).
+tiene(andy, 2, nroPaquete(1)).
+tiene(andy, 4, nroPaquete(1)).
+tiene(andy, 6, nroPaquete(2)).
+tiene(andy, 7, nroPaquete(2)).
+tiene(andy, 8, nroPaquete(3)).
+tiene(andy, 1, nroPaquete(3)).
+tiene(andy, 3, nroPaquete(3)).
+tiene(andy, 5, nroPaquete(3)).
+tiene(andy, 1, dador(flor)).
 
-tener(flor, 5, nroPaquete(1)).
-tener(flor, 5, nroPaquete(2)).
-tener(flor, 4, dador(andy)).
-tener(flor, 7, dador(andy)).
-tener(flor, 2, dador(bobby)).
+tiene(flor, 5, nroPaquete(1)).
+tiene(flor, 5, nroPaquete(2)).
+tiene(flor, 4, dador(andy)).
+tiene(flor, 7, dador(andy)).
+tiene(flor, 2, dador(bobby)).
 
-tener(bobby, 3, nroPaquete(1)).
-tener(bobby, 5, nroPaquete(1)).
-tener(bobby, 7, nroPaquete(2)).
-tener(bobby, 1, dador(flor)).
-tener(bobby, 4, dador(flor)).
-tener(bobby, 6, dador(flor)).
+tiene(bobby, 3, nroPaquete(1)).
+tiene(bobby, 5, nroPaquete(1)).
+tiene(bobby, 7, nroPaquete(2)).
+tiene(bobby, 1, dador(flor)).
+tiene(bobby, 4, dador(flor)).
+tiene(bobby, 6, dador(flor)).
 
-tener(lala, 3, nroPaquete(1)).
-tener(lala, 7, nroPaquete(1)).
-tener(lala, 1, nroPaquete(1)).
-tener(lala, 5, dador(pablito)).
+tiene(lala, 3, nroPaquete(1)).
+tiene(lala, 7, nroPaquete(1)).
+tiene(lala, 1, nroPaquete(1)).
+tiene(lala, 5, dador(pablito)).
 
-tener(pablito, 1, dador(lala)).
+tiene(pablito, 1, dador(lala)).
 
-tener(toto, 1, nroPaquete(1)).
-tener(toto, 6, dador(pablito)).
+tiene(toto, 1, nroPaquete(1)).
+tiene(toto, 6, dador(pablito)).
 
 
 
@@ -46,13 +46,13 @@ tener(toto, 6, dador(pablito)).
 %Saber qué figuritas tiene una persona. Una persona tiene una figurita si fue recibida de otra persona o la consiguió sacándola de un paquete. No importa lo que haya entregado, eso quedó en el pasado.
 
 tieneFigurita(Persona, Figurita):-
-  tener(Persona, Figurita, _).
+  tiene(Persona, Figurita, _).
 
 %Relacionar a una persona con una figurita si la tiene repetida, que se cumple cuando consiguió la figurita en cuestión más de una vez.
 
 tieneRepetida(Persona, Figurita):-
-  tener(Persona, Figurita, Origen),
-  tener(Persona, Figurita, OtroOrigen),
+  tiene(Persona, Figurita, Origen),
+  tiene(Persona, Figurita, OtroOrigen),
   Origen \= OtroOrigen.
 
 
@@ -61,13 +61,13 @@ tieneRepetida(Persona, Figurita):-
   % b. menos de la mitad de las personas que coleccionan las figuritas la consiguieron, y nadie la tiene repetida.
 
 persona(Persona):-
-  tener(Persona, _, _).
+  tiene(Persona, _, _).
 
 figurita(Figurita):-
-  tener(_, Figurita, _).
+  tiene(_, Figurita, _).
 
-tenerEnPrimerosPaquetes(Persona, Figurita) :-
-  tener(Persona, Figurita, nroPaquete(Numero)),
+tieneEnPrimerosPaquetes(Persona, Figurita) :-
+  tiene(Persona, Figurita, nroPaquete(Numero)),
   Numero =< 2.
 
 listaDePersonas(ListaPersonas):-  %Preguntar sobre uso de list_to_set. Preguntar si se debe tener en cuenta a Juanchi, ya que de eso depende si el test ¿Es valiosa la figurita 4? sea true.
@@ -81,7 +81,7 @@ listaDePersonasConFigurita(Figurita, ListaPersonasConFigurita):-
 
 esRara(Figurita):-%Chequear inversibilidad
   figurita(Figurita),
-  forall(tieneFigurita(Persona, Figurita), not(tenerEnPrimerosPaquetes(Persona, Figurita))).
+  forall(tieneFigurita(Persona, Figurita), not(tieneEnPrimerosPaquetes(Persona, Figurita))).
 
 esRara(Figurita):- 
   listaDePersonas(ListaPersonas),  
