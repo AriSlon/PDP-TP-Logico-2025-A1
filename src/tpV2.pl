@@ -236,6 +236,32 @@ faltaUrgencia(Persona, FiguritaFaltante):-
   imagen(FiguritaFaltante, rompecabezas(_, _)),
   not(tieneFigurita(Persona, FiguritaFaltante)). %Esta devuelve todas las figuritas que le faltan si forman parte del rompecabezas, habria que agregar que la figurita faltante sea la ultima para completar el rompecabezas como condicion
 
+
+%Saber si una persona es una amenaza, que será cierto si dado un conjunto de canjes hace 
+%negocio con alguno de ellos y además en todos estos canjes sale ganando, porque fue más 
+%interesante lo que obtuvo que lo que dio a cambio.
+
+%canjes([canje])
+
+esAmenaza(Persona, OtraPersona, Canjes):-
+  persona(Persona),
+  forall(
+    member(Canje, Canjes), 
+    haceNegocio(Persona, canje(OtraPersona, FiguritasRecibidas, FiguritasEntregadas))
+    ).
+
+%hacer test para verificar es Amenaza
+
+/*Encontrar los posibles canjes válidos que podría hacer una persona con otra para conseguir 
+algunas figuritas, dando a cambio al menos una figurita que tenga repetida y teniendo en cuenta 
+que la otra persona estaría dispuesta a hacer el canje según cuál (o cuáles) sean sus estilos de 
+coleccionismo. Con que se verifique que la persona posea alguna de estos estilos es suficiente: 
+a.  clasico: No tiene ninguna de las figuritas que recibiría 
+b.  descartador: Sólo estaría entregando figuritas repetidas 
+c.  cazafortunas: Alguna de las figuritas que recibiría es valiosa 
+d.  urgido: Recibiría al menos una figurita que necesita con urgencia
+*/
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Pruebas
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -309,6 +335,12 @@ test('pablito hace negocio canjeando la 1 por la 5 con lala', nondet):-
 
 test('toto hace negocio canjeando la 2 por la 6 con pablito', fail):-
   haceNegocio(toto, canje(pablito, [6], [2])).
+
+test('Que figuritas necesita Andy con urgencia??', set(X==[9])):-
+  faltaUrgencia(andy, _).
+
+test('Flor necesita con urgencia la 6??', nondet):-
+  faltaUrgencia(flor, figuritaFaltante([6])).
 
 %% Testeo de consultas que esperan que sean ciertas para individuos puntuales
 test(unoEsMenorQueDos, nondet):-
