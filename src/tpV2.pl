@@ -39,7 +39,27 @@ tiene(pablito, 1, dador(lala)).
 tiene(toto, 1, nroPaquete(1)).
 tiene(toto, 6, dador(pablito)).
 
+%% popularidad(personaje, puntaje)
 
+popularidad(kitty, 5).
+popularidad(cinnamoroll, 4).
+popularidad(badtzMaru, 2).
+popularidad(keroppi, 3).
+popularidad(pompompurin, 4).
+popularidad(gudetama, 1).
+popularidad(myMelody, 3).
+popularidad(littleTwinStars, 2).
+popularidad(kuromi, 5).
+
+%% imagen(numeroFigurita, basica(personaje))
+imagen(1, basica([kitty, keroppi])).
+imagen(2, brillante(kitty)).
+imagen(3, brillante(myMelody)).
+imagen(4, basica()).
+imagen(5, rompecabezas(3, restaurante)).
+imagen(6, rompecabezas(3, restaurante)).
+imagen(7, rompecabezas(3, restaurante)).
+imagen(8, basica([kitty, cinnamoroll, badtzMaru, keroppi, pompompurin, gudetama, myMelody, littleTwinStars, kuromi])).
 
 % -------------------------------
 
@@ -91,26 +111,6 @@ esRara(Figurita):-
   CantidadDePersonas/2 > CantidadDePersonasConFigurita,
   forall(persona(Persona), not(tieneRepetida(Persona, Figurita))).
 
-popularidad(kitty, 5).
-popularidad(cinnamoroll, 4).
-popularidad(badtzMaru, 2).
-popularidad(keroppi, 3).
-popularidad(pompompurin, 4).
-popularidad(gudetama, 1).
-popularidad(myMelody, 3).
-popularidad(littleTwinStars, 2).
-popularidad(kuromi, 5).
-
-%% imagen(numeroFigurita, basica(personaje))
-imagen(1, basica([kitty, keroppi])).
-imagen(2, brillante(kitty)).
-imagen(3, brillante(myMelody)).
-imagen(4, basica()).
-imagen(5, rompecabezas(3, restaurante)).
-imagen(6, rompecabezas(3, restaurante)).
-imagen(7, rompecabezas(3, restaurante)).
-imagen(8, basica([kitty, cinnamoroll, badtzMaru, keroppi, pompompurin, gudetama, myMelody, littleTwinStars, kuromi])).
-
 personaje(Personaje):-
   popularidad(Personaje, _).
 
@@ -156,19 +156,21 @@ imagenMasAtractiva(Persona, Imagen):-
 %intercambio(dador, [recibidas], [entregadas])
 
 %interesante(Persona, paqueteDeFiguritas(Paquete), NiverDeInteres):-
- % findall(Atractivo, (member(Figurita, Paquete),  not(tieneFigurita(Persona, Figurita)), atractivo(Figurita, Atractivo)), listaDeAtractivos).
+% findall(Atractivo, (member(Figurita, Paquete),  not(tieneFigurita(Persona, Figurita)), atractivo(Figurita, Atractivo)), listaDeAtractivos).
 
 
-%Queremos hacer un análisis elemental sobre canjes posibles y paquetes nuevos, que consiste en ver si es válido, lo que implica que ambas personas tienen las figuritas que dicen dar en el caso de un canje, y que las figuritas existen en el album en el caso de un paquete.
+%Queremos hacer un análisis elemental sobre canjes posibles y paquetes nuevos, que consiste en ver si es válido, lo que implica que ambas personas tienen las figuritas que dicen dar en el caso de un canje, y %que las figuritas existen en el album en el caso de un paquete.
+
+tieneFiguritas(Persona, Figuritas):- %No es inversible para el segundo parametro.
+  persona(Persona), 
+  forall(member(Figurita, Figuritas),  tieneFigurita(Persona, Figurita)).
 
 esValido(_, paquete(Figuritas)):-
   forall(member(Figurita, Figuritas), figurita(Figurita)).
 
-
 esValido(Persona, canje(Dador, FiguritasRecibidas, FiguritasEntregadas)):-
-  persona(Persona), %%Para que sea inversible el primer parametro.
-  forall(member(FiguritaEntregada, FiguritasEntregadas), tieneFigurita(Persona, FiguritaEntregada)),
-  forall(member(FiguritaRecibida, FiguritasRecibidas), tieneFigurita(Dador, FiguritaRecibida)).
+  tieneFiguritas(Persona, FiguritasEntregadas),
+  tieneFiguritas(Dador, FiguritasRecibidas).
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Pruebas
