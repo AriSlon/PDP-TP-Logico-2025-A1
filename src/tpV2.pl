@@ -158,16 +158,16 @@ imagenMasAtractiva(Persona, Imagen):-
 
 
 interesante(Persona, paqueteDeFiguritas(Paquete), NivelDeInteres):-
-  member(Figurita, Paquete),
-  esRara(Figurita),
+  member(FiguritaRara, Paquete),
+  esRara(FiguritaRara),
   findall(Atractivo, (member(Figurita, Paquete),  not(tieneFigurita(Persona, Figurita)), atractivo(Figurita, Atractivo)), ListaDeAtractivos),
   sum_list(ListaDeAtractivos, TotalAtractivos),  
   NivelDeInteres is TotalAtractivos + 20.
 
 
 interesante(Persona, canje(_, FiguritasRecibidas, _), NivelDeInteres):-
-  member(Figurita, FiguritasRecibidas),
-  esRara(Figurita),
+  member(FiguritaRara, FiguritasRecibidas),
+  esRara(FiguritaRara),
   findall(Atractivo, (member(Figurita, FiguritasRecibidas),  not(tieneFigurita(Persona, Figurita)), atractivo(Figurita, Atractivo)),ListaDeAtractivos),
   sum_list(ListaDeAtractivos, TotalAtractivos),
   NivelDeInteres is TotalAtractivos + 20.
@@ -243,12 +243,23 @@ faltaUrgencia(Persona, FiguritaFaltante):-
 
 %canjes([canje])
 
-esAmenaza(Persona, OtraPersona, Canjes):-
+/* esAmenaza(Persona, OtraPersona, Canjes):-
   persona(Persona),
   forall(
     member(Canje, Canjes), 
     haceNegocio(Persona, canje(OtraPersona, FiguritasRecibidas, FiguritasEntregadas))
-    ).
+    ). */
+
+saleGanando(Persona, canje(OtraPersona, FiguritasRecibidas, FiguritasEntregadas)):-
+  interesante(Persona, canje(Persona, FiguritasRecibidas, FiguritasEntregadas), NivelRecibidas), 
+  interesante(OtraPersona, canje(OtraPersona, FiguritasEntregadas, FiguritasRecibidas), NivelDelOtro), 
+  NivelRecibidas > NivelDelOtro.
+
+esAmenaza(Persona, Canjes):-
+  persona(Persona),
+  member(Canje, Canjes), 
+  haceNegocio(Persona, Canje),
+  forall(member(Canje, Canjes), saleGanando(Persona, Canje)).
 
 %hacer test para verificar es Amenaza
 
