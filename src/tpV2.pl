@@ -189,7 +189,7 @@ interesante(Persona, canje(_, FiguritasRecibidas, _), NivelDeInteres):-
 
 tieneFiguritas(Persona, Figuritas):- %No es inversible para el segundo parametro.
   persona(Persona), 
-  forall(member(Figurita, Figuritas),  tieneFigurita(Persona, Figurita)).
+  forall(member(Figurita, Figuritas), tieneFigurita(Persona, Figurita)).
 
 esValido(_, paquete(Figuritas)):-
   forall(member(Figurita, Figuritas), figurita(Figurita)).
@@ -198,31 +198,25 @@ esValido(Persona, canje(Dador, FiguritasRecibidas, FiguritasEntregadas)):-
   tieneFiguritas(Persona, FiguritasEntregadas),
   tieneFiguritas(Dador, FiguritasRecibidas).
 
-%Verificar si una persona hace negocio con un canje, si a partir de dicho canje consigue alguna figurita valiosa, 
-% y todas las figuritas que le da a la otra persona en ese canje no son valiosas.
+%PUNTO 9
 
 haceNegocio(Persona, canje(Dador, FiguritasRecibidas, FiguritasEntregadas)):-
   member(Figurita, FiguritasRecibidas),
   esValiosa(Figurita),
   forall(member(Figurita, FiguritasEntregadas), not(esValiosa(Figurita))).
   
-%Saber si una persona necesita con urgencia una figurita, lo cual se cumple si le falta esa 
-% figurita y… 
-%- o bien ya consiguió todas las restantes figuritas del álbum, 
-%- o bien forma parte de un mismo rompecabezas de otra figurita que sí consiguió.
-
+%PUNTO 10 
 /*
 tieneTodasLasFiguritas(Persona, Figurita):-
   persona(Persona),
   forall(member(Figurita, [1, 2, 3, 4, 5, 6, 7, 8, 9]), tieneFigurita(Persona, Figurita)).
-
-
 findall(Figurita, (member(Figurita, [1, 2, 3, 4, 5, 6, 7, 8, 9]), not(tieneFigurita(Persona, Figurita))), FiguritasFaltantes),
 
 faltaUrgencia(Persona, Figurita):-
   figurita(Figurita),
   not(tieneFigurita(Persona, Figurita)).
 */
+
 %- o bien ya consiguió todas las restantes figuritas del álbum,
 faltaUrgencia(Persona, FiguritaFaltante):-
   figurita(FiguritaFaltante),
@@ -237,10 +231,7 @@ faltaUrgencia(Persona, FiguritaFaltante):-
   not(tieneFigurita(Persona, FiguritaFaltante)). %Esta devuelve todas las figuritas que le faltan si forman parte del rompecabezas, habria que agregar que la figurita faltante sea la ultima para completar el rompecabezas como condicion
 
 
-%Saber si una persona es una amenaza, que será cierto si dado un conjunto de canjes hace 
-%negocio con alguno de ellos y además en todos estos canjes sale ganando, porque fue más 
-%interesante lo que obtuvo que lo que dio a cambio.
-
+%PUNTO 11
 %canjes([canje])
 
 /* esAmenaza(Persona, OtraPersona, Canjes):-
@@ -273,12 +264,56 @@ c.  cazafortunas: Alguna de las figuritas que recibiría es valiosa
 d.  urgido: Recibiría al menos una figurita que necesita con urgencia
 */
 
+%BASE DE DATOS PARA PUNTO 12
+/* estiloColeccionismo(juanchi, clasico).
+estiloColeccionismo(flor, cazafortunas).
+estiloColeccionismo(andy, descartador).
+estiloColeccionismo(toto, urgido).
+ */
+  
+
+estiloColeccionismo(Persona, clasico):-
+  persona(Persona),
+  esValido(Persona, canje(_, FiguritasRecibidas, _)),
+  member(FiguritaFalta, FiguritasRecibidas),
+  forall(FiguritasRecibidas, not(tieneFigurita(Persona, FiguritaFalta))).
+
+estiloColeccionismo(Persona, descartador):-
+  persona(Persona),
+  esValido(Persona, canje(_, _, FiguritasEntregadas)),
+  member(FiguritaRepetida, FiguritasEntregadas),
+  forall(tieneRepetida(Persona, FiguritaRepetida), canje(_, _, FiguritasEntregadas)).
+
+estiloColeccionismo(Persona, cazafortunas):-
+  persona(Persona),
+  esValido(Persona, canje(_, FiguritasRecibidas, _)),
+  member(FiguritaValiosa, FiguritasRecibidas),
+  esValiosa(FiguritaValiosa).
+
+estiloColeccionismo(Persona, urgido):-
+  persona(Persona),
+  esValido(Persona, canje(_, FiguritasRecibidas, _)),
+  member(FiguritaUrgente, FiguritasRecibidas),
+  faltaUrgencia(Persona, FiguritaFaltante).
+
+%-----------------------------------------------
+estaDispuesta(Persona, Canje):-
+  findall().
+
+canjesValidos(Persona, OtraPersona, Canjes):-
+  persona(Persona),
+  member(Canje, Canjes),
+  tieneRepetida(Persona, FiguritaRepetida),
+  canje(OtraPersona, _, FiguritaRepetida),
+  estaDispuesta(OtraPersona, Canje).
+
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Pruebas
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
-:- begin_tests(tp).
+:- begin_tests(tpv2).
 
 %% Tests de referencia, borrar cuando implementen los suyos
 test('se puede consultar cuales figuritas tiene bobby', set(X == [1,3, 4, 5, 6, 7])):-
