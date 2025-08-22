@@ -207,28 +207,34 @@ haceNegocio(Persona, canje(Dador, FiguritasRecibidas, FiguritasEntregadas)):-
   
 %PUNTO 10 
 /*
-tieneTodasLasFiguritas(Persona, Figurita):-
-  persona(Persona),
-  forall(member(Figurita, [1, 2, 3, 4, 5, 6, 7, 8, 9]), tieneFigurita(Persona, Figurita)).
-findall(Figurita, (member(Figurita, [1, 2, 3, 4, 5, 6, 7, 8, 9]), not(tieneFigurita(Persona, Figurita))), FiguritasFaltantes),
+intentos de reducir una de las condiciones
 
-faltaUrgencia(Persona, Figurita):-
-  figurita(Figurita),
-  not(tieneFigurita(Persona, Figurita)).
+leFaltaUna(Persona):-
+  findall(Figurita, (figurita(Figurita), not(tieneFigurita(Persona, Figurita))), FiguritasFaltantes),
+  length(FiguritasFaltantes, Cantidad),
+  Cantidad is 1.
+
+leFaltaUna(Persona):-
+  findall(Figurita, (imagen(Figurita, rompecabezas(_,_)), not(tieneFigurita(Persona, Figurita))), FiguritasFaltantes),
+  length(FiguritasFaltantes, Cantidad),
+  Cantidad is 1.
 */
-
 %- o bien ya consiguió todas las restantes figuritas del álbum,
 faltaUrgencia(Persona, FiguritaFaltante):-
   figurita(FiguritaFaltante),
-  findall(Figurita, (figurita(Figurita), not(tieneFigurita(Persona, Figurita))), FiguritasFaltantes), %Deberia dar una lista con todas las figuritas que le faltan a esa persona
-  length(FiguritasFaltantes, CuantasLeFaltan),
-  CuantasLeFaltan is 1. %Verifica que solo le falte una figurita para que sea urgente
+  not(tieneFigurita(Persona, FiguritaFaltante)),
+  findall(Figurita, (figurita(Figurita), not(tieneFigurita(Persona, Figurita))), FiguritasFaltantes),
+  length(FiguritasFaltantes, Cantidad),
+  Cantidad is 1.
 
 %- o bien forma parte de un mismo rompecabezas de otra figurita que sí consiguió.
 faltaUrgencia(Persona, FiguritaFaltante):-
   figurita(FiguritaFaltante),
-  imagen(FiguritaFaltante, rompecabezas(_, _)),
-  not(tieneFigurita(Persona, FiguritaFaltante)). %Esta devuelve todas las figuritas que le faltan si forman parte del rompecabezas, habria que agregar que la figurita faltante sea la ultima para completar el rompecabezas como condicion
+  imagen(FiguritaFaltante, rompecabezas(_,_)),
+  not(tieneFigurita(Persona, FiguritaFaltante)),
+  findall(Figurita, (imagen(Figurita, rompecabezas(_,_)), not(tieneFigurita(Persona, Figurita))), FiguritasFaltantes),
+  length(FiguritasFaltantes, Cantidad),
+  Cantidad is 1. 
 
 
 %PUNTO 11
@@ -370,10 +376,10 @@ test('toto hace negocio canjeando la 2 por la 6 con pablito', fail):-
   haceNegocio(toto, canje(pablito, [6], [2])).
 
 test('Que figuritas necesita Andy con urgencia??', set(X==[9])):-
-  faltaUrgencia(andy, _).
+  faltaUrgencia(andy, X).
 
 test('Flor necesita con urgencia la 6??', nondet):-
-  faltaUrgencia(flor, figuritaFaltante([6])).
+  faltaUrgencia(flor, 6).
 
 %% Testeo de consultas que esperan que sean ciertas para individuos puntuales
 test(unoEsMenorQueDos, nondet):-
