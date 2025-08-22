@@ -387,5 +387,13 @@ test(unoNoEsMayorQueDos, fail):-
 test(numerosQueEstanEntre1y3, set(X == [1, 2, 3])):-
   between(1, 3, X).
 
+test('pablito es amenaza') :-
+    esAmenaza(pablito, [canje(lala,5,1)]).
+
+test('andy es amenaza') :-
+    esAmenaza(andy, [canje(flor, 1, 7)]).
+
+test('no deberia ser amenaza', [fail]) :-
+    esAmenaza(flor, [canje(andy, 7, 1)]).
 
 :- end_tests(tp).

@@ -6,7 +6,7 @@
 - Bruno Morra Diaz (BrunoMorraDiaz)
 - Lucas Gallard (LucasGallard)
 - Ariel Slonimsqui (AriSlon)
-- Valentino Lorenzo (ValentinoLorenzo)
+- Valentino Lorenzo (valenlorenzo)
   
 ## Consignas
 
