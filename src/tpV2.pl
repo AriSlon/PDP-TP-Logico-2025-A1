@@ -265,48 +265,35 @@ d.  urgido: Recibiría al menos una figurita que necesita con urgencia
 */
 
 %BASE DE DATOS PARA PUNTO 12
-/* estiloColeccionismo(juanchi, clasico).
+estiloColeccionismo(juanchi, clasico).
 estiloColeccionismo(flor, cazafortunas).
 estiloColeccionismo(andy, descartador).
 estiloColeccionismo(toto, urgido).
- */
-  
 
-estiloColeccionismo(Persona, clasico):-
-  persona(Persona),
-  esValido(Persona, canje(_, FiguritasRecibidas, _)),
-  member(FiguritaFalta, FiguritasRecibidas),
-  forall(FiguritasRecibidas, not(tieneFigurita(Persona, FiguritaFalta))).
+estiloColeccionismo(Persona, clasico, canje(_, FiguritasRecibidas, _)):-
+  forall(member(FiguritaFalta, FiguritasRecibidas), not(tieneFigurita(Persona, FiguritaFalta))).
 
-estiloColeccionismo(Persona, descartador):-
-  persona(Persona),
-  esValido(Persona, canje(_, _, FiguritasEntregadas)),
-  member(FiguritaRepetida, FiguritasEntregadas),
-  forall(tieneRepetida(Persona, FiguritaRepetida), canje(_, _, FiguritasEntregadas)).
+estiloColeccionismo(Persona, descartador, canje(_, FiguritasRecibidas, _)):-
+  forall(member(FiguritaRepetida, FiguritasRecibidas), tieneRepetida(Persona, FiguritaRepetida)).
 
-estiloColeccionismo(Persona, cazafortunas):-
-  persona(Persona),
-  esValido(Persona, canje(_, FiguritasRecibidas, _)),
+estiloColeccionismo(Persona, cazafortunas, canje(_, FiguritasRecibidas, _)):-
   member(FiguritaValiosa, FiguritasRecibidas),
   esValiosa(FiguritaValiosa).
 
-estiloColeccionismo(Persona, urgido):-
-  persona(Persona),
-  esValido(Persona, canje(_, FiguritasRecibidas, _)),
+estiloColeccionismo(Persona, urgido, canje(_, FiguritasRecibidas, _)):-
   member(FiguritaUrgente, FiguritasRecibidas),
-  faltaUrgencia(Persona, FiguritaFaltante).
+  faltaUrgencia(Persona, FiguritaUrgente).
 
 %-----------------------------------------------
 estaDispuesta(Persona, Canje):-
-  findall().
+  estiloColeccionismo(Persona, Estilo, Canje).
+
+canjeValido(Persona, OtraPersona, canje(Persona, FiguritasRecibidas, FiguritasEntregadas)):-
+  findall(Figurita, tieneRepetida(Persona, FiguritaRepetida), FiguritasEntregadas),
+  estaDispuesta(OtraPersona, canje(Persona, FiguritasRecibidas, FiguritasEntregadas)).
 
 canjesValidos(Persona, OtraPersona, Canjes):-
-  persona(Persona),
-  member(Canje, Canjes),
-  tieneRepetida(Persona, FiguritaRepetida),
-  canje(OtraPersona, _, FiguritaRepetida),
-  estaDispuesta(OtraPersona, Canje).
-
+  findall(Canje, canjeValido(Persona, OtraPersona, Canje), Canjes).
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Pruebas
