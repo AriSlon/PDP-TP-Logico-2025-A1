@@ -151,7 +151,9 @@ imagenMasAtractiva(Persona, Imagen):-
   atractivo(FiguritaConImagenDeMayorAtractivo, MayorAtractivo),
   imagen(FiguritaConImagenDeMayorAtractivo, Imagen).
 
-%Para una persona, dado un paquete con figuritas o un canje posible con otra persona (en el que se detalla las figuritas que entrega cada uno) saber qué tan interesante le resulta, lo que se calcula como la sumatoria del atractivo de las imágenes de las figuritas que recibe la persona y que no tenga, más un plus de 20 puntos si allí se incluye alguna figurita rara.
+%Para una persona, dado un paquete con figuritas o un canje posible con otra persona (en el que se detalla las figuritas que entrega cada uno) saber qué tan
+% interesante le resulta, lo que se calcula como la sumatoria del atractivo de las imágenes de las figuritas que recibe la persona y que no tenga, más un plus de 20 puntos
+% si allí se incluye alguna figurita rara.
 
 %paquete([figuritas])
 %canje(dador, [recibidas], [entregadas])
@@ -247,10 +249,8 @@ saleGanando(Persona, canje(OtraPersona, FiguritasRecibidas, FiguritasEntregadas)
   NivelRecibidas > NivelDelOtro.
 
 esAmenaza(Persona, Canjes):-
-  persona(Persona),
-  member(Canje, Canjes), 
-  haceNegocio(Persona, Canje),
-  forall(member(Canje, Canjes), saleGanando(Persona, Canje)).
+  persona(Persona), 
+  forall(member(Canje, Canjes),(haceNegocio(Persona, Canje), saleGanando(Persona, Canje))).
 
 %hacer test para verificar es Amenaza
 
@@ -376,24 +376,24 @@ test('Flor necesita con urgencia la 6??', nondet):-
   faltaUrgencia(flor, figuritaFaltante([6])).
 
 %% Testeo de consultas que esperan que sean ciertas para individuos puntuales
-test(unoEsMenorQueDos, nondet):-
+test('unoEsMenorQueDos', nondet):-
   1 < 2.
 
 %% Testeo de consultas que esperan que sean falsas para individuos puntuales
-test(unoNoEsMayorQueDos, fail):-
+test('unoNoEsMayorQueDos', fail):-
   1 > 2.
 
 %% Testeo de consultas existenciales con múltiples respuestas => inversibilidad
-test(numerosQueEstanEntre1y3, set(X == [1, 2, 3])):-
+test('numerosQueEstanEntre1y3', set(X == [1, 2, 3])):-
   between(1, 3, X).
 
-test('pablito es amenaza') :-
-    esAmenaza(pablito, [canje(lala,5,1)]).
+test('pablito si es amenaza'):-
+    esAmenaza(pablito,[canje(bobby,[3],[1])]).
 
-test('andy es amenaza') :-
-    esAmenaza(andy, [canje(flor, 1, 7)]).
+test('bobby es amenaza'):-
+    esAmenaza(bobby, [canje(andy, [2,8], [7,5])]).
 
-test('no deberia ser amenaza', [fail]) :-
-    esAmenaza(flor, [canje(andy, 7, 1)]).
+test('no deberia ser amenaza', fail):-
+    esAmenaza(lala, [canje(flor, [5,7], [1,3])]).
 
 :- end_tests(tp).
