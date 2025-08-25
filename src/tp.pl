@@ -4,11 +4,29 @@
 
 % Estructura de los hechos: tiene(persona, nroFigurita, paquete(nroPaquete)) | tiene(persona, nroFigurita, intercambio(quienSeLoDio))
 
+coleccionista(andy).
+coleccionista(flor).
+coleccionista(bobby).
+coleccionista(lala).
+coleccionista(pablito).
+coleccionista(toto).
+coleccionista(juanchi).
+
+figurita(1).
+figurita(2).
+figurita(3).
+figurita(4).
+figurita(5).
+figurita(6).
+figurita(7).
+figurita(8).
+figurita(9).
+
 tiene(andy, 2, nroPaquete(1)).
 tiene(andy, 4, nroPaquete(1)).
 tiene(andy, 6, nroPaquete(2)).
 tiene(andy, 7, nroPaquete(2)).
-tiene(andy, 8, nroPaquete(3)).
+tiene(andy, 8, nroPaquete(2)).
 tiene(andy, 1, nroPaquete(3)).
 tiene(andy, 3, nroPaquete(3)).
 tiene(andy, 5, nroPaquete(3)).
@@ -37,7 +55,6 @@ tiene(pablito, 1, dador(lala)).
 tiene(toto, 1, nroPaquete(1)).
 tiene(toto, 6, dador(pablito)).
 
-tiene(raul, 7, nroPaquete(1)). %%Persona agregada por el equipo.
 
 % Estructura de los hechos: popularidad(personaje, puntaje)
 
@@ -82,18 +99,14 @@ tieneRepetida(Persona, Figurita):-
   % a. nadie la consiguió en los primeros 2 paquetes que abrió,
   % b. menos de la mitad de las personas que coleccionan las figuritas la consiguieron, y nadie la tiene repetida.
 
-persona(Persona):- %Generador de personas
-  tiene(Persona, _, _).
 
-figurita(Figurita):- %Generador de figuritas
-  tiene(_, Figurita, _).
 
 tieneEnPrimerosPaquetes(Persona, Figurita, PrimerosPaquetes) :-
   tiene(Persona, Figurita, nroPaquete(Numero)),
   Numero =< PrimerosPaquetes.
 
 listaDePersonas(ListaPersonas):-  %Preguntar sobre uso de list_to_set.
-  findall(Persona, persona(Persona), ListaPersonasConRepetidos),
+  findall(Persona, coleccionista(Persona), ListaPersonasConRepetidos),
   list_to_set(ListaPersonasConRepetidos, ListaPersonas).
 
 listaDePersonasConFigurita(Figurita, ListaPersonasConFigurita):-
@@ -111,7 +124,7 @@ esRara(Figurita):-
   length(ListaPersonas, CantidadDePersonas),
   length(ListaPersonasConFigurita, CantidadDePersonasConFigurita),
   CantidadDePersonas/2 > CantidadDePersonasConFigurita,
-  forall(persona(Persona), not(tieneRepetida(Persona, Figurita))).
+  forall(coleccionista(Persona), not(tieneRepetida(Persona, Figurita))).
 
 personaje(Personaje):-
   popularidad(Personaje, _).
@@ -162,7 +175,7 @@ imagenMasAtractiva(Persona, Imagen):-
 
 %%    REVISAAAAAAAAAAAAAAAAAAAAR
 cuanInteresanteEs(Persona, paqueteDeFiguritas(Paquete), NivelDeInteres):-
- nivelDeInteres(Persona, Paquete, NivelDeInteres).
+  nivelDeInteres(Persona, Paquete, NivelDeInteres).
 
 cuanInteresanteEs(Persona, canje(_, FiguritasRecibidas, _), NivelDeInteres):-
   nivelDeInteres(Persona, FiguritasRecibidas, NivelDeInteres).
@@ -179,11 +192,10 @@ nivelDeInteres(Persona, Figuritas, NivelDeInteres):-
   findall(Atractivo, (member(Figurita, Figuritas),  not(tieneFigurita(Persona, Figurita)), atractivo(Figurita, Atractivo)), ListaDeAtractivos),
   sum_list(ListaDeAtractivos, NivelDeInteres).  
 
-
 %Queremos hacer un análisis elemental sobre canjes posibles y paquetes nuevos, que consiste en ver si es válido, lo que implica que ambas personas tienen las figuritas que dicen dar en el caso de un canje, y %que las figuritas existen en el album en el caso de un paquete.
 
 tieneFiguritasQueDiceTener(Persona, Figuritas):- %No es inversible para el segundo parametro.
-  persona(Persona), 
+  coleccionista(Persona), 
   forall(member(Figurita, Figuritas), tieneFigurita(Persona, Figurita)).
 
 esValido(_, paquete(Figuritas)):-
@@ -200,34 +212,34 @@ haceNegocio(_, canje(_, FiguritasRecibidas, FiguritasEntregadas)):-
   
 %PUNTO 10 
 /*
-intentos de reducir una de las condiciones
 
-leFaltaUna(Persona):-
-  findall(Figurita, (figurita(Figurita), not(tieneFigurita(Persona, Figurita))), FiguritasFaltantes),
-  length(FiguritasFaltantes, Cantidad),
-  Cantidad is 1.
 
-leFaltaUna(Persona):-
-  findall(Figurita, (imagen(Figurita, rompecabezas(_,_)), not(tieneFigurita(Persona, Figurita))), FiguritasFaltantes),
-  length(FiguritasFaltantes, Cantidad),
-  Cantidad is 1.
+Saber si una persona necesita con urgencia una figurita, lo cual se cumple si le falta esa figurita y…
+- o bien ya consiguió todas las restantes figuritas del álbum,
+- o bien forma parte de un mismo rompecabezas de otra figurita que sí consiguió.
+
+
 */
-%- o bien ya consiguió todas las restantes figuritas del álbum,
-faltaUrgencia(Persona, FiguritaFaltante):-
+
+
+necesitaConUrgencia(Persona, FiguritaFaltante):-
   figurita(FiguritaFaltante),
+  coleccionista(Persona),
   not(tieneFigurita(Persona, FiguritaFaltante)),
-  findall(Figurita, (figurita(Figurita), not(tieneFigurita(Persona, Figurita))), FiguritasFaltantes),
-  length(FiguritasFaltantes, Cantidad),
-  Cantidad is 1.
+  forall((figurita(OtraFigurita), FiguritaFaltante \= OtraFigurita), tieneFigurita(Persona, OtraFigurita)).
 
 %- o bien forma parte de un mismo rompecabezas de otra figurita que sí consiguió.
-faltaUrgencia(Persona, FiguritaFaltante):-
+%imagen(numeroFigurita, rompecabezas(nroPiezas, imagenQueForma))
+
+necesitaConUrgencia(Persona, FiguritaFaltante):-
   figurita(FiguritaFaltante),
-  imagen(FiguritaFaltante, rompecabezas(_,_)),
+  coleccionista(Persona),
   not(tieneFigurita(Persona, FiguritaFaltante)),
-  findall(Figurita, (imagen(Figurita, rompecabezas(_,_)), not(tieneFigurita(Persona, Figurita))), FiguritasFaltantes),
-  length(FiguritasFaltantes, Cantidad),
-  Cantidad is 1. 
+  imagen(FiguritaFaltante, rompecabezas(_, ImagenQueForma)),
+  imagen(OtraFigurita, rompecabezas(_, ImagenQueForma)),
+  tieneFigurita(Persona, OtraFigurita),
+  FiguritaFaltante \=  OtraFigurita.
+
 
 
 %PUNTO 11
@@ -246,7 +258,7 @@ saleGanando(Persona, canje(OtraPersona, FiguritasRecibidas, FiguritasEntregadas)
   NivelRecibidas > NivelDelOtro.
 
 esAmenaza(Persona, Canjes):-
-  persona(Persona), 
+  coleccionista(Persona), 
   forall(member(Canje, Canjes),(haceNegocio(Persona, Canje), saleGanando(Persona, Canje))).
 
 %hacer test para verificar es Amenaza
@@ -279,7 +291,7 @@ estiloColeccionismo(_, cazafortunas, canje(_, FiguritasRecibidas, _)):-
 
 estiloColeccionismo(Persona, urgido, canje(_, FiguritasRecibidas, _)):-
   member(FiguritaUrgente, FiguritasRecibidas),
-  faltaUrgencia(Persona, FiguritaUrgente).
+  necesitaConUrgencia(Persona, FiguritaUrgente).
 
 %-----------------------------------------------
 estaDispuesta(Persona, Canje):-
@@ -370,15 +382,15 @@ test('toto hace negocio canjeando la 2 por la 6 con pablito', fail):-
   haceNegocio(toto, canje(pablito, [6], [2])).
 
 %test('Que figuritas necesita Andy con urgencia??', set(X==[9])):-
- % faltaUrgencia(andy, X).
+ % necesitaConUrgencia(andy, X).
 
 test('Flor necesita con urgencia la 6??', nondet):-
-  faltaUrgencia(flor, 6).
+  necesitaConUrgencia(flor, 6).
 
 test('pablito si es amenaza'):-
     esAmenaza(pablito,[canje(bobby,[3],[1])]).
 
-test('bobby es amenaza'):-
+test('bobby si es amenaza'):-
     esAmenaza(bobby, [canje(andy, [2,8], [7,5])]).
 
 test('no deberia ser amenaza', fail):-
