@@ -37,7 +37,7 @@ tiene(pablito, 1, dador(lala)).
 tiene(toto, 1, nroPaquete(1)).
 tiene(toto, 6, dador(pablito)).
 
-tiene(raul, 7, nroPaquete(1)).
+tiene(raul, 7, nroPaquete(1)). %%Persona agregada por el equipo.
 
 % Estructura de los hechos: popularidad(personaje, puntaje)
 
@@ -88,9 +88,9 @@ persona(Persona):- %Generador de personas
 figurita(Figurita):- %Generador de figuritas
   tiene(_, Figurita, _).
 
-tieneEnPrimerosPaquetes(Persona, Figurita) :-
+tieneEnPrimerosPaquetes(Persona, Figurita, PrimerosPaquetes) :-
   tiene(Persona, Figurita, nroPaquete(Numero)),
-  Numero =< 2.
+  Numero =< PrimerosPaquetes.
 
 listaDePersonas(ListaPersonas):-  %Preguntar sobre uso de list_to_set.
   findall(Persona, persona(Persona), ListaPersonasConRepetidos),
@@ -103,7 +103,7 @@ listaDePersonasConFigurita(Figurita, ListaPersonasConFigurita):-
 
 esRara(Figurita):-%Chequear inversibilidad
   figurita(Figurita),
-  forall(tieneFigurita(Persona, Figurita), not(tieneEnPrimerosPaquetes(Persona, Figurita))).
+  forall(tieneFigurita(Persona, Figurita), not(tieneEnPrimerosPaquetes(Persona, Figurita, 2))).
 
 esRara(Figurita):- 
   listaDePersonas(ListaPersonas),  
@@ -134,6 +134,7 @@ atractivo(Figurita, Atractivo):- %%Para la imagen 4, el atractivo tira false, po
   sum_list(ListaDePopularidades, PopularidadTotal),
   Atractivo is PopularidadTotal.
 
+% VER SI SE PUEDEN UNIFICAR LAS 2 DE ROMPECABEZAS.
 atractivo(Figurita, Atractivo):-
   imagen(Figurita, rompecabezas(NumeroDePiezas,_)),
   NumeroDePiezas =< 2,
@@ -160,37 +161,28 @@ imagenMasAtractiva(Persona, Imagen):-
 %canje(dador, [recibidas], [entregadas])
 
 %%    REVISAAAAAAAAAAAAAAAAAAAAR
-interesante(Persona, paqueteDeFiguritas(Paquete), NivelDeInteres):-
-  member(FiguritaRara, Paquete),
+cuanInteresanteEs(Persona, paqueteDeFiguritas(Paquete), NivelDeInteres):-
+ nivelDeInteres(Persona, Paquete, NivelDeInteres).
+
+cuanInteresanteEs(Persona, canje(_, FiguritasRecibidas, _), NivelDeInteres):-
+  nivelDeInteres(Persona, FiguritasRecibidas, NivelDeInteres).
+
+nivelDeInteres(Persona, Figuritas, NivelDeInteres):-
+  member(FiguritaRara, Figuritas),
   esRara(FiguritaRara),
-  findall(Atractivo, (member(Figurita, Paquete),  not(tieneFigurita(Persona, Figurita)), atractivo(Figurita, Atractivo)), ListaDeAtractivos),
+  findall(Atractivo, (member(Figurita, Figuritas),  not(tieneFigurita(Persona, Figurita)), atractivo(Figurita, Atractivo)), ListaDeAtractivos),
   sum_list(ListaDeAtractivos, TotalAtractivos),  
   NivelDeInteres is TotalAtractivos + 20.
 
-
-interesante(Persona, canje(_, FiguritasRecibidas, _), NivelDeInteres):-
-  member(FiguritaRara, FiguritasRecibidas),
-  esRara(FiguritaRara),
-  findall(Atractivo, (member(Figurita, FiguritasRecibidas),  not(tieneFigurita(Persona, Figurita)), atractivo(Figurita, Atractivo)),ListaDeAtractivos),
-  sum_list(ListaDeAtractivos, TotalAtractivos),
-  NivelDeInteres is TotalAtractivos + 20.
-
-
-interesante(Persona, paqueteDeFiguritas(Paquete), NivelDeInteres):-
-  forall(member(Figurita, Paquete), not(esRara(Figurita))),
-  findall(Atractivo, (member(Figurita, Paquete),  not(tieneFigurita(Persona, Figurita)),  atractivo(Figurita, Atractivo)), ListaDeAtractivos),
+nivelDeInteres(Persona, Figuritas, NivelDeInteres):-
+  forall(member(Figurita, Figuritas), not(esRara(Figurita))),
+  findall(Atractivo, (member(Figurita, Figuritas),  not(tieneFigurita(Persona, Figurita)), atractivo(Figurita, Atractivo)), ListaDeAtractivos),
   sum_list(ListaDeAtractivos, NivelDeInteres).  
-
-
-interesante(Persona, canje(_, FiguritasRecibidas, _), NivelDeInteres):-
-  forall(member(Figurita, FiguritasRecibidas), not(esRara(Figurita))),
-  findall(Atractivo, (member(Figurita, FiguritasRecibidas),  not(tieneFigurita(Persona, Figurita)), atractivo(Figurita, Atractivo)),ListaDeAtractivos),
-  sum_list(ListaDeAtractivos, NivelDeInteres).
 
 
 %Queremos hacer un análisis elemental sobre canjes posibles y paquetes nuevos, que consiste en ver si es válido, lo que implica que ambas personas tienen las figuritas que dicen dar en el caso de un canje, y %que las figuritas existen en el album en el caso de un paquete.
 
-tieneFiguritas(Persona, Figuritas):- %No es inversible para el segundo parametro.
+tieneFiguritasQueDiceTener(Persona, Figuritas):- %No es inversible para el segundo parametro.
   persona(Persona), 
   forall(member(Figurita, Figuritas), tieneFigurita(Persona, Figurita)).
 
@@ -198,10 +190,8 @@ esValido(_, paquete(Figuritas)):-
   forall(member(Figurita, Figuritas), figurita(Figurita)).
 
 esValido(Persona, canje(Dador, FiguritasRecibidas, FiguritasEntregadas)):-
-  tieneFiguritas(Persona, FiguritasEntregadas),
-  tieneFiguritas(Dador, FiguritasRecibidas).
-
-%PUNTO 9
+  tieneFiguritasQueDiceTener(Persona, FiguritasEntregadas),
+  tieneFiguritasQueDiceTener(Dador, FiguritasRecibidas).
 
 haceNegocio(_, canje(_, FiguritasRecibidas, FiguritasEntregadas)):-
   member(Figurita, FiguritasRecibidas),
@@ -251,8 +241,8 @@ faltaUrgencia(Persona, FiguritaFaltante):-
     ). */
 
 saleGanando(Persona, canje(OtraPersona, FiguritasRecibidas, FiguritasEntregadas)):-
-  interesante(Persona, canje(Persona, FiguritasRecibidas, FiguritasEntregadas), NivelRecibidas), 
-  interesante(OtraPersona, canje(OtraPersona, FiguritasEntregadas, FiguritasRecibidas), NivelDelOtro), 
+  cuanInteresanteEs(Persona, canje(Persona, FiguritasRecibidas, FiguritasEntregadas), NivelRecibidas), 
+  cuanInteresanteEs(OtraPersona, canje(OtraPersona, FiguritasEntregadas, FiguritasRecibidas), NivelDelOtro), 
   NivelRecibidas > NivelDelOtro.
 
 esAmenaza(Persona, Canjes):-
@@ -322,6 +312,9 @@ test('alguien que no consiguio o intercambio figuritas, no tiene figuritas', fai
 test('una figurita es rara si nadie la consiguió en los primeros 2 paquetes que abrió', nondet):-
   esRara(8).
 
+test('una figurita es rara si menos de la mitad de las personas que coleccionan las figuritas la consiguieron y nadie la tiene repetida', nondet):-
+  esRara(2).
+
 test('una figurita no es rara si alguien la consiguió en los primeros 2 paquetes que abrió o si alguien la tiene repetida', fail):-
   esRara(1).
 
@@ -356,19 +349,19 @@ test('una canje es valido si todas las figuritas dadas y todas las figuritas rec
   esValido(andy, canje(flor, [5,7,2], [4,1,3])).
 
 test('cuan interesante para Flor paq 1 figurita',set(X == [8])):-
-  interesante(flor, paqueteDeFiguritas([1]), X).
+  cuanInteresanteEs(flor, paqueteDeFiguritas([1]), X).
 
 test('cuan interesante para Toto paq 1 figurita',set(X == [0])):-
-  interesante(toto, paqueteDeFiguritas([1]), X).
+  cuanInteresanteEs(toto, paqueteDeFiguritas([1]), X).
 
 test('cuan interesante para Juanchi paq con 3,7,1 figurita', set(X == [43])):-
-  interesante(juanchi, paqueteDeFiguritas([3,7,1]), X).
+  cuanInteresanteEs(juanchi, paqueteDeFiguritas([3,7,1]), X).
 
 test('cuan interesante para Lala recibe canje de Flor la 2 y la 5 a cambio de la 1', set(X == [45])):-
-  interesante(lala, canje(flor, [2, 5], [1]), X).
+  cuanInteresanteEs(lala, canje(flor, [2, 5], [1]), X).
 
 test('cuan interesante para Flor recibe canje de Lala la 1 a cambio de la 2 y 5', set(X == [8])):-
-  interesante(flor, canje(lala, [1], [2, 5]), X).
+  cuanInteresanteEs(flor, canje(lala, [1], [2, 5]), X).
 
 test('pablito hace negocio canjeando la 1 por la 5 con lala', nondet):-
   haceNegocio(pablito, canje(lala, [1], [5])).
