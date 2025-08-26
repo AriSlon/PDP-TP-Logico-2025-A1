@@ -167,19 +167,20 @@ imagenMasAtractiva(Persona, Imagen):-
   imagen(FiguritaConImagenDeMayorAtractivo, Imagen).
 
 %Para una persona, dado un paquete con figuritas o un canje posible con otra persona (en el que se detalla las figuritas que entrega cada uno) saber qué tan
-% interesante le resulta, lo que se calcula como la sumatoria del atractivo de las imágenes de las figuritas que recibe la persona y que no tenga, más un plus de 20 puntos
-% si allí se incluye alguna figurita rara.
+% interesante le resulta, lo que se calcula como (1) la sumatoria del atractivo de las imágenes de las figuritas que recibe la persona y que no tenga, (2) más un plus de 20 
+%puntos si allí se incluye alguna figurita rara.
 
 %paquete([figuritas])
 %canje(dador, [recibidas], [entregadas])
 
-%%    REVISAAAAAAAAAAAAAAAAAAAAR
+%%    REVISAAAAAAAAAAAAAAAAAAAAR - ANDA BIEEEEEEEEEEEEEEEEEEEEEEEEEEEEN
 cuanInteresanteEs(Persona, paqueteDeFiguritas(Paquete), NivelDeInteres):-
   nivelDeInteres(Persona, Paquete, NivelDeInteres).
 
 cuanInteresanteEs(Persona, canje(_, FiguritasRecibidas, _), NivelDeInteres):-
   nivelDeInteres(Persona, FiguritasRecibidas, NivelDeInteres).
 
+%2. más un plus de 20 puntos si allí se incluye alguna figurita rara.
 nivelDeInteres(Persona, Figuritas, NivelDeInteres):-
   member(FiguritaRara, Figuritas),
   esRara(FiguritaRara),
@@ -187,6 +188,7 @@ nivelDeInteres(Persona, Figuritas, NivelDeInteres):-
   sum_list(ListaDeAtractivos, TotalAtractivos),  
   NivelDeInteres is TotalAtractivos + 20.
 
+%1. la sumatoria del atractivo de las imágenes de las figuritas que recibe la persona y que no tenga
 nivelDeInteres(Persona, Figuritas, NivelDeInteres):-
   forall(member(Figurita, Figuritas), not(esRara(Figurita))),
   findall(Atractivo, (member(Figurita, Figuritas),  not(tieneFigurita(Persona, Figurita)), atractivo(Figurita, Atractivo)), ListaDeAtractivos),
@@ -194,8 +196,9 @@ nivelDeInteres(Persona, Figuritas, NivelDeInteres):-
 
 %Queremos hacer un análisis elemental sobre canjes posibles y paquetes nuevos, que consiste en ver si es válido, lo que implica que ambas personas tienen las figuritas que dicen dar en el caso de un canje, y %que las figuritas existen en el album en el caso de un paquete.
 
-tieneFiguritasQueDiceTener(Persona, Figuritas):- %No es inversible para el segundo parametro.
+tieneFiguritasQueDiceTener(Persona, Figuritas):- %No es inversible para el segundo parametro. -26/8: Ya es inversible, revisar.
   coleccionista(Persona), 
+  figurita(Figuritas),
   forall(member(Figurita, Figuritas), tieneFigurita(Persona, Figurita)).
 
 esValido(_, paquete(Figuritas)):-
@@ -245,6 +248,7 @@ necesitaConUrgencia(Persona, FiguritaFaltante):-
 %PUNTO 11
 %canjes([canje])
 
+
 /* esAmenaza(Persona, OtraPersona, Canjes):-
   persona(Persona),
   forall(
@@ -252,14 +256,18 @@ necesitaConUrgencia(Persona, FiguritaFaltante):-
     haceNegocio(Persona, canje(OtraPersona, FiguritasRecibidas, FiguritasEntregadas))
     ). */
 
+
 saleGanando(Persona, canje(OtraPersona, FiguritasRecibidas, FiguritasEntregadas)):-
-  cuanInteresanteEs(Persona, canje(Persona, FiguritasRecibidas, FiguritasEntregadas), NivelRecibidas), 
+  cuanInteresanteEs(Persona, canje(OtraPersona, FiguritasRecibidas, FiguritasEntregadas), NivelRecibidas), 
   cuanInteresanteEs(OtraPersona, canje(OtraPersona, FiguritasEntregadas, FiguritasRecibidas), NivelDelOtro), 
   NivelRecibidas > NivelDelOtro.
 
+%Saber si una persona es una amenaza, que será cierto si dado un conjunto de canjes hace 
+%negocio con alguno de ellos y además en todos estos canjes sale ganando, porque fue más 
+%interesante lo que obtuvo que lo que dio a cambio.
 esAmenaza(Persona, Canjes):-
   coleccionista(Persona), 
-  forall(member(Canje, Canjes),(haceNegocio(Persona, Canje), saleGanando(Persona, Canje))).
+  forall(member(Canje, Canjes), (haceNegocio(Persona, Canje), saleGanando(Persona, Canje))).
 
 %hacer test para verificar es Amenaza
 
@@ -387,16 +395,17 @@ test('toto hace negocio canjeando la 2 por la 6 con pablito', fail):-
 test('Flor necesita con urgencia la 6??', nondet):-
   necesitaConUrgencia(flor, 6).
 
-test('pablito si es amenaza'):-
+test('pablito no es amenaza', fail):-
     esAmenaza(pablito,[canje(bobby,[3],[1])]).
 
 test('bobby si es amenaza'):-
     esAmenaza(bobby, [canje(andy, [2,8], [7,5])]).
 
-test('no deberia ser amenaza', fail):-
+test('lala no es amenaza', fail):-
     esAmenaza(lala, [canje(flor, [5,7], [1,3])]).
 
-
+test('toto no es amenaza', fail):-
+  esAmenaza(toto,[canje(flor, [5],[1])]).
 
 
 %% Testeo de consultas que esperan que sean ciertas para individuos puntuales
