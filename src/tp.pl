@@ -178,11 +178,11 @@ cuanInteresanteEs(Persona, paqueteDeFiguritas(Paquete), NivelDeInteres):-
   nivelDeInteres(Persona, Paquete, NivelDeInteres).
 
 cuanInteresanteEs(Persona, canje(_, FiguritasRecibidas, _), NivelDeInteres):-
+  coleccionista(Persona),
   nivelDeInteres(Persona, FiguritasRecibidas, NivelDeInteres).
 
 %2. más un plus de 20 puntos si allí se incluye alguna figurita rara.
 nivelDeInteres(Persona, Figuritas, NivelDeInteres):-
-  coleccionista(Persona),
   member(FiguritaRara, Figuritas),
   esRara(FiguritaRara),
   findall(Atractivo, (member(Figurita, Figuritas),  not(tieneFigurita(Persona, Figurita)), atractivo(Figurita, Atractivo)), ListaDeAtractivos),
@@ -279,10 +279,10 @@ d.  urgido: Recibiría al menos una figurita que necesita con urgencia
 */
 
 %BASE DE DATOS PARA PUNTO 12
-estiloColeccionismo(juanchi, clasico).
-estiloColeccionismo(flor, cazafortunas).
-estiloColeccionismo(andy, descartador).
-estiloColeccionismo(toto, urgido).
+tieneEstilo(juanchi, clasico).
+tieneEstilo(flor, cazafortunas).
+tieneEstilo(andy, descartador).
+tieneEstilo(toto, urgido).
 
 estiloColeccionismo(Persona, clasico, canje(_, FiguritasRecibidas, _)):-
   forall(member(FiguritaFalta, FiguritasRecibidas), not(tieneFigurita(Persona, FiguritaFalta))).
@@ -299,8 +299,20 @@ estiloColeccionismo(Persona, urgido, canje(_, FiguritasRecibidas, _)):-
   necesitaConUrgencia(Persona, FiguritaUrgente).
 
 %-----------------------------------------------
+
+%Encontrar los posibles canjes Válidos, tal que (1) la persona de a cambio al menos 1 figurita que tenga repetida
+% y (2) que la persona cumpla con alguno de los estilos de coleccionismo
+
+%2. la persona debe cumplir con alguno de los estilos de coleccionismo.
 estaDispuesta(Persona, Canje):-
   estiloColeccionismo(Persona, _, Canje).
+
+% 1. La persona debe entregar al menos 1 figurita repetida
+canjeValido2(Persona,OtraPersona,canje(Persona, FiguritasRecibidas,FiguritasEntregadas)):-
+  member(AlgunaRepetida,FiguritasEntregadas),
+  tieneRepetida(Persona, AlgunaRepetida),
+  estaDispuesta(OtraPersona, canje(Persona, FiguritasRecibidas, FiguritasEntregadas)).
+
 
 canjeValido(Persona, OtraPersona, canje(Persona, FiguritasRecibidas, FiguritasEntregadas)):-
   findall(Figurita, tieneRepetida(Persona, FiguritaRepetida), FiguritasEntregadas),
