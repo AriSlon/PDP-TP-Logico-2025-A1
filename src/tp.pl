@@ -2,30 +2,6 @@
 %% Base de conocimientos 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% Estructura de los hechos: coleccionista(persona)
-
-coleccionista(andy).
-coleccionista(flor).
-coleccionista(bobby).
-coleccionista(lala).
-coleccionista(pablito).
-coleccionista(toto).
-coleccionista(juanchi).
-
-% Estructura de los hechos: figurita(numero)
-
-figurita(1).
-figurita(2).
-figurita(3).
-figurita(4).
-figurita(5).
-figurita(6).
-figurita(7).
-figurita(8).
-figurita(9).
-
-%Los hechos coleccionista y figurita fueron agregados para solucionar el problema de la figurita 9 y de juanchi como coleccionista. Con el hecho "tiene" no alcanza para saber casos en los que un coleccionista no tiene figuritas o una figurita no la tiene nadie.
-
 % Estructura de los hechos: tiene(persona, nroFigurita, paquete(nroPaquete)) | tiene(persona, nroFigurita, intercambio(quienSeLoDio))
 
 tiene(andy, 2, nroPaquete(1)).
@@ -82,9 +58,21 @@ imagen(4, basica([])).
 imagen(5, rompecabezas(3, restaurante)).
 imagen(6, rompecabezas(3, restaurante)).
 imagen(7, rompecabezas(3, restaurante)).
-imagen(8, basica([kitty, cinnamoroll, badtzMaru, keroppi, pompompurin, gudetama, myMelody, littleTwinStars, kuromi])).
+imagen(9, brillante(littleTwinStars)).
+
+imagen(8, basica(ListaDeTodosLosPersonajes)):-
+    findall(Personaje, popularidad(Personaje,_), ListaDeTodosLosPersonajes).
+
 
 % -------------------------------
+
+coleccionista(Persona):-  %Busc
+  tiene(Persona, _, _).
+
+coleccionista(juanchi).
+
+figurita(Figurita):-
+  imagen(Figurita, _).
 
 tieneFigurita(Persona, Figurita):-
   tiene(Persona, Figurita, _).
@@ -99,7 +87,8 @@ tieneEnPrimerosPaquetes(Persona, Figurita, PrimerosPaquetes) :-
   Numero =< PrimerosPaquetes.
 
 listaDePersonas(ListaPersonas):-  
-  findall(Persona, coleccionista(Persona), ListaPersonas).
+  findall(Persona, coleccionista(Persona), ListaPersonasConRepetidos).
+  list_to_set(ListaPersonasConRepetidos, ListaPersonas).
 
 listaDePersonasConFigurita(Figurita, ListaPersonasConFigurita):- 
   figurita(Figurita), 
@@ -125,32 +114,30 @@ esValiosa(Figurita):-
   esRara(Figurita).
 
 esValiosa(Figurita):-
-  atractivo(Figurita, Atractivo),
+  imagen(Figurita, Imagen)
+  atractivo(Imagen, Atractivo),
   Atractivo > 7.
 
-atractivo(Figurita, Atractivo):-
-  imagen(Figurita, brillante(Personaje)),
+atractivo(brillante(Personaje), Atractivo):-
   popularidad(Personaje, Popularidad),
   Atractivo is 5 * Popularidad.
 
-atractivo(Figurita, Atractivo):- 
-  imagen(Figurita, basica(ListaDePersonajes)),
+atractivo(basica(ListaDePersonajes), Atractivo):- 
   findall(Popularidad,   (member(Personaje, ListaDePersonajes), popularidad(Personaje, Popularidad)), ListaDePopularidades),
   sum_list(ListaDePopularidades, PopularidadTotal),
   Atractivo is PopularidadTotal.
 
-atractivo(Figurita, Atractivo):-
-  imagen(Figurita, rompecabezas(NumeroDePiezas,_)),
+atractivo(rompecabezas(NumeroDePiezas,_), Atractivo):-
   NumeroDePiezas =< 2,
   Atractivo is 2.
 
-atractivo(Figurita, Atractivo):-
-  imagen(Figurita, rompecabezas(NumeroDePiezas,_)),
+atractivo(rompecabezas(NumeroDePiezas,_), Atractivo):-
   NumeroDePiezas > 2,
   Atractivo is 0.
 
 imagenMasAtractiva(Persona, Imagen):-
   coleccionista(Persona),
+  figurita(Figurita),
   findall(Atractivo, (tieneFigurita(Persona, Figurita), atractivo(Figurita, Atractivo)), ListaDeAtractivos),
   max_member(MayorAtractivo, ListaDeAtractivos),
   atractivo(FiguritaConImagenDeMayorAtractivo, MayorAtractivo),
@@ -232,10 +219,14 @@ d.  urgido: Recibiría al menos una figurita que necesita con urgencia
 */
 
 %%Debe poder generar canjes. Hay que hacer casos preestablecidos.
+estilo(juanchi, clasico).
+estilo(flor, cazafortunas).
+estilo(andy, descartador).
+estilo(toto, urgido).
 
 
 %%quiere que ya esten predefinidos. que canjes validos le mandes 2 personas y que si puede hacer el canje, que lo genere
-estiloColeccionismo(clasico, canje(Persona, _, FiguritasRecibidas)):-
+/* estiloColeccionismo(clasico, canje(Persona, _, FiguritasRecibidas)):-
   forall(member(FiguritaRecibida, FiguritasRecibidas), not(tieneFigurita(Persona, FiguritaRecibida))).
 
 estiloColeccionismo(descartador, canje(Persona, FiguritasEntregadas, _)):-
@@ -247,21 +238,53 @@ estiloColeccionismo(cazafortunas, canje(_, _, FiguritasRecibidas)):-
 
 estiloColeccionismo(urgido, canje(Persona, _, FiguritasRecibidas)):-
   member(FiguritaRecibida, FiguritasRecibidas),
+  necesitaConUrgencia(Persona, FiguritaRecibida).*/
+
+canjeValido(PersonaRecibe, canje(Persona, FiguritasRecibidas, _)):-
+  estilo(PersonaRecibe, clasico),
+  forall(member(FiguritaRecibida, FiguritasRecibidas), not(tieneFigurita(Persona, FiguritaRecibida))).
+
+canjeValido(PersonaRecibe, canje(Persona, FiguritasRecibidas, _)):-
+  estilo(PersonaRecibe, cazafortunas),
+  member(FiguritaRecibida, FiguritasRecibidas),
+  esValiosa(FiguritaRecibida).
+
+canjeValido(PersonaRecibe, canje(Persona, _, FiguritasEntregadas)):-
+  estilo(PersonaRecibe, descartador),
+  forall(member(FiguritaEntregada, FiguritasEntregadas), tieneRepetida(Persona, FiguritaEntregada)).
+
+canjeValido(PersonaRecibe, canje(Persona, FiguritasRecibidas, _)):-
+  estilo(PersonaRecibe, urgido),
+  member(FiguritaRecibida, FiguritasRecibidas),
   necesitaConUrgencia(Persona, FiguritaRecibida).
-
-estaDispuesta(canje(Persona, FiguritasEntregadas, FiguritasRecibidas)):-
-  estiloColeccionismo(_, canje(Persona, FiguritasEntregadas, FiguritasRecibidas)).
-
+ 
+/*
 canjeValido(Persona, OtraPersona, canje(OtraPersona, FiguritasRecibidas, FiguritasEntregadas)):-
   member(FiguritaRepetida, FiguritasEntregadas),
   tieneRepetida(Persona, FiguritaRepetida),
   estaDispuesta(canje(OtraPersona, FiguritasRecibidas, FiguritasEntregadas)).
-
+*/
 canjesValidos(Persona, OtraPersona, Canjes):-
-  coleccionista(Persona),
-  coleccionista(OtraPersona),
-  findall(Canje, canjeValido(Persona, OtraPersona, Canje), Canjes).
+  findall(Figurita, tiene(Persona, Figurita, _), Figuritas),
+  findall(Figurita, tiene(OtraPersona, Figurita, _), Figuritas2),
+  member(FiguritaADar, Figuritas),
+  tieneRepetida(Persona, FiguritaADar),
+  esValido(Persona, canje(Dador, Figuritas2, Figuritas)),
+  findall(Canje, canjeValido(OtraPersona, Canje), Canjes).
 
+
+/*
+esValido(_, paquete(Figuritas)):-
+  forall(member(Figurita, Figuritas), figurita(Figurita)).
+
+esValido(Persona, canje(Dador, FiguritasRecibidas, FiguritasEntregadas)):-
+  tieneFiguritasQueDiceTener(Persona, FiguritasEntregadas),
+  tieneFiguritasQueDiceTener(Dador, FiguritasRecibidas).
+
+tieneFiguritasQueDiceTener(Persona, Figuritas):- 
+  coleccionista(Persona), 
+  forall(member(Figurita, Figuritas), tieneFigurita(Persona, Figurita)).
+*/
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Pruebas
