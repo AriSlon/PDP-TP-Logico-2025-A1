@@ -290,6 +290,15 @@ estiloColeccionismo(Persona, clasico, canje(_, FiguritasRecibidas, _)):-
 estiloColeccionismo(Persona, descartador, canje(_, FiguritasRecibidas, _)):-
   forall(member(FiguritaRepetida, FiguritasRecibidas), tieneRepetida(Persona, FiguritaRepetida)).
 
+/*
+Yo entiendo que estiloColeccionismo en la opcion de descartador se haria en base a las figuritas que 
+entrega, no a las que recibe.
+
+estiloColeccionismo(Persona, descartador, canje(_, FiguritasRecibidas, figuritasEntregadas)):-
+  forall(member(FiguritaRepetida, figuritasEntregadas), tieneRepetida(Persona, figuritasEntregadas)).
+
+*/
+
 estiloColeccionismo(_, cazafortunas, canje(_, FiguritasRecibidas, _)):-
   member(FiguritaValiosa, FiguritasRecibidas),
   esValiosa(FiguritaValiosa).
@@ -308,12 +317,14 @@ estaDispuesta(Persona, Canje):-
   estiloColeccionismo(Persona, _, Canje).
 
 % 1. La persona debe entregar al menos 1 figurita repetida
+%%creo que canjeValido2 se acerca mas a lo que pide la consigna 
+%ya que verifica con que al menos tenga 1 repetida
 canjeValido2(Persona,OtraPersona,canje(Persona, FiguritasRecibidas,FiguritasEntregadas)):-
   member(AlgunaRepetida,FiguritasEntregadas),
   tieneRepetida(Persona, AlgunaRepetida),
   estaDispuesta(OtraPersona, canje(Persona, FiguritasRecibidas, FiguritasEntregadas)).
 
-
+%creo que esta funcion esta un poco hardcodeada y pierde un poco de expresividad 
 canjeValido(Persona, OtraPersona, canje(Persona, FiguritasRecibidas, FiguritasEntregadas)):-
   findall(Figurita, tieneRepetida(Persona, FiguritaRepetida), FiguritasEntregadas),
   estaDispuesta(OtraPersona, canje(Persona, FiguritasRecibidas, FiguritasEntregadas)).
@@ -415,8 +426,27 @@ test('Bobby no es amenaza si no sale ganando en todos los canjes', fail) :-
 
 test('Pablito no es amenaza con canjes donde no hace negocio', fail) :-
   esAmenaza(pablito, [canje(andy, [1], [1]), canje(flor, [5], [1])]).
+/*
+  estos test estan comentados porque tenemos dudas respecto a la funcionalidad de algunas funciones 
+  respecto a si se van a modificar o no
+  
+test('Juanchi esta dispuesto a cambiar con Andy la figurita 1 por la 9', nondet):-
+  estaDispuesta(juanchi, canje(andy, [1],[9])).
 
+test('Juanchi esta dispuesto a cambiar con Andy la figurita 3 por la 9', fail):-
+  estaDispuesta(juanchi, canje(andy, [3],[9])).
 
+test('Andy esta dispuesto a cambiar con Juanchi la figurita 4 por la 3', fail):-
+  estaDispuesta(andy, canje(juanchi, [4],[3])).
+*/
+test('Bobby esta dispuesto a entregarle las figuritas 3 y 4 a pablito a cambio de la figurita 1', fail):-
+  canjeValido2(bobby, pablito, canje(bobby,[3,4] ,[1])).
+
+/*
+
+canjeValido2(Persona,OtraPersona,canje(Persona, FiguritasRecibidas,FiguritasEntregadas)).
+
+*/
 /*
 test('pablito no es amenaza', fail):-
   esAmenaza(pablito,[canje(bobby,[3],[1])]).
