@@ -319,18 +319,24 @@ estaDispuesta(Persona, Canje):-
 % 1. La persona debe entregar al menos 1 figurita repetida
 %%creo que canjeValido2 se acerca mas a lo que pide la consigna 
 %ya que verifica con que al menos tenga 1 repetida
-canjeValido2(Persona,OtraPersona,canje(Persona, FiguritasRecibidas,FiguritasEntregadas)):-
+canjeValido2(Persona, OtraPersona, canje(Persona, FiguritasRecibidas, FiguritasEntregadas)):-
   member(AlgunaRepetida,FiguritasEntregadas),
   tieneRepetida(Persona, AlgunaRepetida),
-  estaDispuesta(OtraPersona, canje(Persona, FiguritasRecibidas, FiguritasEntregadas)).
+  estaDispuesta(OtraPersona, canje(OtraPersona, FiguritasRecibidas, FiguritasEntregadas)).
 
 %creo que esta funcion esta un poco hardcodeada y pierde un poco de expresividad 
-canjeValido(Persona, OtraPersona, canje(Persona, FiguritasRecibidas, FiguritasEntregadas)):-
-  findall(Figurita, tieneRepetida(Persona, FiguritaRepetida), FiguritasEntregadas),
-  estaDispuesta(OtraPersona, canje(Persona, FiguritasRecibidas, FiguritasEntregadas)).
+canjeValido(Persona, OtraPersona, canje(OtraPersona, FiguritasRecibidas, FiguritasEntregadas)):-
+  member(FiguritaRepetida, FiguritasEntregadas),
+  tieneRepetida(Persona, FiguritaRepetida),
+  estaDispuesta(OtraPersona, canje(OtraPersona, FiguritasRecibidas, FiguritasEntregadas)).
 
 canjesValidos(Persona, OtraPersona, Canjes):-
+  coleccionista(Persona),
+  coleccionista(OtraPersona),
   findall(Canje, canjeValido(Persona, OtraPersona, Canje), Canjes).
+
+%canjesValidosAri(Persona, Canjes):-
+ % findall(Canje, (member(Canje, Canjes), canjeValido(Persona, OtraPersona, Canje), Canjes).
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Pruebas
@@ -339,7 +345,8 @@ canjesValidos(Persona, OtraPersona, Canjes):-
 
 :- begin_tests(tp).
 
-%% Tests de referencia, borrar cuando implementen los suyos
+%%%%%%%%%%%%% PUNTO 1 %%%%%%%%%%%%%%%%%%%%
+
 test('se puede consultar cuales figuritas tiene bobby', set(X == [1,3, 4, 5, 6, 7])):-
   tieneFigurita(bobby, X).
 
@@ -348,6 +355,15 @@ test('se puede consultar cuales figuritas tiene lala', set(X == [1, 3, 5, 7])):-
 
 test('alguien que no consiguio o intercambio figuritas, no tiene figuritas', fail):-
   tieneFigurita(juanchi, _).
+
+%%%%%%%%%%%%% PUNTO 2 %%%%%%%%%%%%%%%%%%%%
+
+
+test('se puede consultar cuales figuritas tiene repetida una persona', set(X == [5])):-
+  tieneRepetida(flor, X).
+
+test('se puede consultar si una persona tiene figuritas repetidas', nondet):-
+  tieneRepetida(flor, _).
 
 test('una figurita es rara si nadie la consiguió en los primeros 2 paquetes que abrió', nondet):-
   esRara(8).
