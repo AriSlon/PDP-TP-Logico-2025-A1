@@ -24,7 +24,7 @@ figurita(7).
 figurita(8).
 figurita(9).
 
-%Los hechos coleccionista y figurita fueron agregados para solucionar el problema de la figurita 9 y de janchi como coleccionista. Con el hecho "tiene" no alcanza para saber casos en los que un coleccionista no tiene figuritas o una figurita no la tiene nadie.
+%Los hechos coleccionista y figurita fueron agregados para solucionar el problema de la figurita 9 y de juanchi como coleccionista. Con el hecho "tiene" no alcanza para saber casos en los que un coleccionista no tiene figuritas o una figurita no la tiene nadie.
 
 % Estructura de los hechos: tiene(persona, nroFigurita, paquete(nroPaquete)) | tiene(persona, nroFigurita, intercambio(quienSeLoDio))
 
@@ -78,7 +78,7 @@ popularidad(kuromi, 5).
 imagen(1, basica([kitty, keroppi])).
 imagen(2, brillante(kitty)).
 imagen(3, brillante(myMelody)).
-imagen(4, basica()).
+imagen(4, basica([])).
 imagen(5, rompecabezas(3, restaurante)).
 imagen(6, rompecabezas(3, restaurante)).
 imagen(7, rompecabezas(3, restaurante)).
@@ -160,6 +160,9 @@ cuanInteresanteEs(Persona, paqueteDeFiguritas(Paquete), NivelDeInteres):-
   coleccionista(Persona),
   nivelDeInteres(Persona, Paquete, NivelDeInteres).
 
+%canje(Persona, FiguritasRecibidas, FiguritasEntregadas).
+%% Se podría haber hecho canje(Persona1, Persona2, FRecibida, FEntregada)
+
 cuanInteresanteEs(Persona, canje(_, FiguritasRecibidas, _), NivelDeInteres):-
   coleccionista(Persona),
   nivelDeInteres(Persona, FiguritasRecibidas, NivelDeInteres).
@@ -170,7 +173,7 @@ nivelDeInteres(Persona, Figuritas, NivelDeInteres):-
   findall(Atractivo, (member(Figurita, Figuritas),  not(tieneFigurita(Persona, Figurita)), atractivo(Figurita, Atractivo)), ListaDeAtractivos),
   sum_list(ListaDeAtractivos, TotalAtractivos),  
   NivelDeInteres is TotalAtractivos + 20.
-
+%% Se podría hacer sin lógica repetida
 nivelDeInteres(Persona, Figuritas, NivelDeInteres):-
   forall(member(Figurita, Figuritas), not(esRara(Figurita))),
   findall(Atractivo, (member(Figurita, Figuritas),  not(tieneFigurita(Persona, Figurita)), atractivo(Figurita, Atractivo)), ListaDeAtractivos),
@@ -197,7 +200,7 @@ necesitaConUrgencia(Persona, FiguritaFaltante):-
   coleccionista(Persona),
   not(tieneFigurita(Persona, FiguritaFaltante)),
   forall((figurita(OtraFigurita), FiguritaFaltante \= OtraFigurita), tieneFigurita(Persona, OtraFigurita)).
-
+%%lo mismo con logica repetida
 necesitaConUrgencia(Persona, FiguritaFaltante):-
   figurita(FiguritaFaltante),
   coleccionista(Persona),
@@ -228,6 +231,10 @@ c.  cazafortunas: Alguna de las figuritas que recibiría es valiosa
 d.  urgido: Recibiría al menos una figurita que necesita con urgencia
 */
 
+%%Debe poder generar canjes. Hay que hacer casos preestablecidos.
+
+
+%%quiere que ya esten predefinidos. que canjes validos le mandes 2 personas y que si puede hacer el canje, que lo genere
 estiloColeccionismo(clasico, canje(Persona, _, FiguritasRecibidas)):-
   forall(member(FiguritaRecibida, FiguritasRecibidas), not(tieneFigurita(Persona, FiguritaRecibida))).
 
