@@ -63,10 +63,9 @@ imagen(9, brillante(littleTwinStars)).
 imagen(8, basica(ListaDeTodosLosPersonajes)):-
     findall(Personaje, popularidad(Personaje,_), ListaDeTodosLosPersonajes).
 
-
 % -------------------------------
 
-coleccionista(Persona):-  %Busc
+coleccionista(Persona):- 
   tiene(Persona, _, _).
 
 coleccionista(juanchi).
@@ -87,7 +86,7 @@ tieneEnPrimerosPaquetes(Persona, Figurita, PrimerosPaquetes) :-
   Numero =< PrimerosPaquetes.
 
 listaDePersonas(ListaPersonas):-  
-  findall(Persona, coleccionista(Persona), ListaPersonasConRepetidos).
+  findall(Persona, coleccionista(Persona), ListaPersonasConRepetidos),
   list_to_set(ListaPersonasConRepetidos, ListaPersonas).
 
 listaDePersonasConFigurita(Figurita, ListaPersonasConFigurita):- 
@@ -114,7 +113,7 @@ esValiosa(Figurita):-
   esRara(Figurita).
 
 esValiosa(Figurita):-
-  imagen(Figurita, Imagen)
+  imagen(Figurita, Imagen),
   atractivo(Imagen, Atractivo),
   Atractivo > 7.
 
@@ -135,36 +134,39 @@ atractivo(rompecabezas(NumeroDePiezas,_), Atractivo):-
   NumeroDePiezas > 2,
   Atractivo is 0.
 
-imagenMasAtractiva(Persona, Imagen):-
-  coleccionista(Persona),
-  figurita(Figurita),
-  findall(Atractivo, (tieneFigurita(Persona, Figurita), atractivo(Figurita, Atractivo)), ListaDeAtractivos),
-  max_member(MayorAtractivo, ListaDeAtractivos),
-  atractivo(FiguritaConImagenDeMayorAtractivo, MayorAtractivo),
-  imagen(FiguritaConImagenDeMayorAtractivo, Imagen).
+imagenMasAtractiva(Persona, Imagen):- 
+  imagen(Figurita, Imagen),
+  tieneFigurita(Persona, Figurita),
+  atractivo(Imagen, Atractivo),
+  forall((tieneFigurita(Persona, OtraFigurita), imagen(OtraFigurita, OtraImagen), atractivo(OtraImagen, OtroAtractivo), Figurita \= OtraFigurita), Atractivo > OtroAtractivo).
 
 cuanInteresanteEs(Persona, paqueteDeFiguritas(Paquete), NivelDeInteres):-
   coleccionista(Persona),
   nivelDeInteres(Persona, Paquete, NivelDeInteres).
 
-%canje(Persona, FiguritasRecibidas, FiguritasEntregadas).
-%% Se podría haber hecho canje(Persona1, Persona2, FRecibida, FEntregada)
-
 cuanInteresanteEs(Persona, canje(_, FiguritasRecibidas, _), NivelDeInteres):-
   coleccionista(Persona),
   nivelDeInteres(Persona, FiguritasRecibidas, NivelDeInteres).
 
+interesBase(Persona, Figuritas, NivelDeInteres):-
+  findall(Atractivo, (member(Figurita, Figuritas), not(tieneFigurita(Persona, Figurita)), imagen(Figurita, Imagen), atractivo(Imagen, Atractivo)), ListaDeAtractivos),
+  sum_list(ListaDeAtractivos, NivelDeInteres).
+
+bonusDeInteres(Figuritas, NivelDeInteresBase, NivelDeInteres):-
+  member(Figurita, Figuritas),
+  esRara(Figurita),
+  NivelDeInteres is NivelDeInteresBase + 20.
+
+noHayNingunaRara(Figuritas):-
+  not((member(Figurita, Figuritas), esRara(Figurita))).
+
 nivelDeInteres(Persona, Figuritas, NivelDeInteres):-
-  member(FiguritaRara, Figuritas),
-  esRara(FiguritaRara),
-  findall(Atractivo, (member(Figurita, Figuritas),  not(tieneFigurita(Persona, Figurita)), atractivo(Figurita, Atractivo)), ListaDeAtractivos),
-  sum_list(ListaDeAtractivos, TotalAtractivos),  
-  NivelDeInteres is TotalAtractivos + 20.
-%% Se podría hacer sin lógica repetida
+  interesBase(Persona, Figuritas, NivelDeInteresBase),
+  bonusDeInteres(Figuritas, NivelDeInteresBase, NivelDeInteres).
+
 nivelDeInteres(Persona, Figuritas, NivelDeInteres):-
-  forall(member(Figurita, Figuritas), not(esRara(Figurita))),
-  findall(Atractivo, (member(Figurita, Figuritas),  not(tieneFigurita(Persona, Figurita)), atractivo(Figurita, Atractivo)), ListaDeAtractivos),
-  sum_list(ListaDeAtractivos, NivelDeInteres).  
+  noHayNingunaRara(Figuritas),
+  interesBase(Persona, Figuritas, NivelDeInteres).  
 
 tieneFiguritasQueDiceTener(Persona, Figuritas):- 
   coleccionista(Persona), 
@@ -182,20 +184,28 @@ haceNegocio(_, canje(_, FiguritasRecibidas, FiguritasEntregadas)):-
   esValiosa(Figurita),
   forall(member(OtraFigurita, FiguritasEntregadas), not(esValiosa(OtraFigurita))).
   
-necesitaConUrgencia(Persona, FiguritaFaltante):-
+noTieneFigurita(Persona, FiguritaFaltante):-
   figurita(FiguritaFaltante),
   coleccionista(Persona),
-  not(tieneFigurita(Persona, FiguritaFaltante)),
+  not(tieneFigurita(Persona, FiguritaFaltante)).
+
+consigioTodasMenosUna(Persona, FiguritaFaltante):-
   forall((figurita(OtraFigurita), FiguritaFaltante \= OtraFigurita), tieneFigurita(Persona, OtraFigurita)).
-%%lo mismo con logica repetida
-necesitaConUrgencia(Persona, FiguritaFaltante):-
-  figurita(FiguritaFaltante),
-  coleccionista(Persona),
-  not(tieneFigurita(Persona, FiguritaFaltante)),
+
+formaParteDeRompezabezasQueYaTienePiezas(Persona, FiguritaFaltante):-
+  noTieneFigurita(Persona, FiguritaFaltante),
   imagen(FiguritaFaltante, rompecabezas(_, ImagenQueForma)),
   imagen(OtraFigurita, rompecabezas(_, ImagenQueForma)),
   tieneFigurita(Persona, OtraFigurita),
   FiguritaFaltante \=  OtraFigurita.
+
+necesitaConUrgencia(Persona, FiguritaFaltante):-
+  noTieneFigurita(Persona, FiguritaFaltante),
+  consigioTodasMenosUna(Persona, FiguritaFaltante).
+
+necesitaConUrgencia(Persona, FiguritaFaltante):-
+  noTieneFigurita(Persona, FiguritaFaltante),
+  formaParteDeRompezabezasQueYaTienePiezas(Persona, FiguritaFaltante).
 
 saleGanando(Persona, canje(OtraPersona, FiguritasRecibidas, FiguritasEntregadas)):-
   cuanInteresanteEs(Persona, canje(OtraPersona, FiguritasRecibidas, FiguritasEntregadas), NivelRecibidas), 
@@ -325,7 +335,7 @@ test('una figurita no es rara si alguien la consiguió en los primeros 2 paquete
 
 %%%%%%%%%%%%% PUNTO 4 %%%%%%%%%%%%%%%%%%%%
 
-test('se puede consultar cuales figuritas son brilantes', set(X == [2,3])):-
+test('se puede consultar cuales figuritas son brilantes', set(X == [2,3,9])):-
   imagen(X, brillante(_)).
 
 test('se puede consultar si hay figuritas basicas',nondet):-
