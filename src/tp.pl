@@ -2,7 +2,8 @@
 %% Base de conocimientos 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% Estructura de los hechos: tiene(persona, nroFigurita, paquete(nroPaquete)) | tiene(persona, nroFigurita, intercambio(quienSeLoDio))
+% tiene(persona, nroFigurita, nroPaquete(nroPaquete))
+% tiene(persona, nroFigurita, dador(quienSeLoDio))
 
 tiene(andy, 2, nroPaquete(1)).
 tiene(andy, 4, nroPaquete(1)).
@@ -37,7 +38,7 @@ tiene(pablito, 1, dador(lala)).
 tiene(toto, 1, nroPaquete(1)).
 tiene(toto, 6, dador(pablito)).
 
-% Estructura de los hechos: popularidad(personaje, puntaje)
+% popularidad(personaje, puntaje)
 
 popularidad(kitty, 5).
 popularidad(cinnamoroll, 4).
@@ -49,7 +50,9 @@ popularidad(myMelody, 3).
 popularidad(littleTwinStars, 2).
 popularidad(kuromi, 5).
 
-% Estructura de los hechos: imagen(numeroFigurita, basica(personaje)) | imagen(numeroFigurita, brillante(personajes)) | imagen(numeroFigurita, rompecabezas(nroPiezas, imagenQueForma))
+% imagen(numeroFigurita, basica(personaje)) 
+% imagen(numeroFigurita, brillante(personajes)) 
+% imagen(numeroFigurita, rompecabezas(nroPiezas, imagenQueForma))
 
 imagen(1, basica([kitty, keroppi])).
 imagen(2, brillante(kitty)).
@@ -63,7 +66,7 @@ imagen(9, brillante(littleTwinStars)).
 imagen(8, basica(ListaDeTodosLosPersonajes)):-
     findall(Personaje, popularidad(Personaje,_), ListaDeTodosLosPersonajes).
 
-% -------------------------------
+
 
 coleccionista(Persona):- 
   tiene(Persona, _, _).
