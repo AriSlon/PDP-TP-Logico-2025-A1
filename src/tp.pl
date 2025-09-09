@@ -2,41 +2,27 @@
 %% Base de conocimientos 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% tiene(persona, nroFigurita, nroPaquete(nroPaquete))
-% tiene(persona, nroFigurita, dador(quienSeLoDio))
+%abrioPaquete(Persona, Paquete, paquete(Figuritas)).
+%recibioCanje(Persona, canje(Dador, FiguritasRecibidas, FiguritasEntregadas)).
 
-tiene(andy, 2, nroPaquete(1)).
-tiene(andy, 4, nroPaquete(1)).
-tiene(andy, 6, nroPaquete(2)).
-tiene(andy, 7, nroPaquete(2)).
-tiene(andy, 8, nroPaquete(2)).
-tiene(andy, 1, nroPaquete(3)).
-tiene(andy, 3, nroPaquete(3)).
-tiene(andy, 5, nroPaquete(3)).
-tiene(andy, 1, dador(flor)).
+abrioPaquete(andy, 1, paquete([2,4])).
+abrioPaquete(andy, 2, paquete([7,6])).
+abrioPaquete(andy, 3, paquete([8,1,3,5])).
+abrioPaquete(flor, 1, paquete([5])).
+abrioPaquete(flor, 2, paquete([5])).
+abrioPaquete(bobby, 1, paquete([3,5])).
+abrioPaquete(bobby, 2, paquete([7])).
+abrioPaquete(toto, 1, paquete([1])).
+abrioPaquete(lala, 1, paquete([3,7,1])).
 
-tiene(flor, 5, nroPaquete(1)).
-tiene(flor, 5, nroPaquete(2)).
-tiene(flor, 4, dador(andy)).
-tiene(flor, 7, dador(andy)).
-tiene(flor, 2, dador(bobby)).
+recibioCanje(andy, canje(flor, [1], [])).
+recibioCanje(flor, canje(andy, [4,7], [])).
+recibioCanje(flor, canje(bobby, [2], [1,4,6])).
+recibioCanje(pablito, canje(lala, [1], [])).
+recibioCanje(pablito, toto(lala, [2], [])).
+recibioCanje(lala, canje(pablito, [5], [])).
+recibioCanje(toto, canje(pablito, [6], [])).
 
-tiene(bobby, 3, nroPaquete(1)).
-tiene(bobby, 5, nroPaquete(1)).
-tiene(bobby, 7, nroPaquete(2)).
-tiene(bobby, 1, dador(flor)).
-tiene(bobby, 4, dador(flor)).
-tiene(bobby, 6, dador(flor)).
-
-tiene(lala, 3, nroPaquete(1)).
-tiene(lala, 7, nroPaquete(1)).
-tiene(lala, 1, nroPaquete(1)).
-tiene(lala, 5, dador(pablito)).
-
-tiene(pablito, 1, dador(lala)).
-
-tiene(toto, 1, nroPaquete(1)).
-tiene(toto, 6, dador(pablito)).
 
 % popularidad(personaje, puntaje)
 
@@ -75,6 +61,18 @@ coleccionista(juanchi).
 
 figurita(Figurita):-
   imagen(Figurita, _).
+
+tiene(Persona, Figurita, nroPaquete(Paquete)):-
+  abrioPaquete(Persona, Paquete, paquete(Figuritas)),
+  member(Figurita, Figuritas).
+
+tiene(Persona, Figurita, dador(Dador)):-
+  recibioCanje(Persona, canje(Dador, Figuritas, _)),
+  member(Figurita, Figuritas).
+
+tiene(Persona, Figurita, dador(Dador)):-
+  recibioCanje(_, canje(Persona, Dador, Figuritas)),
+  member(Figurita, Figuritas).
 
 tieneFigurita(Persona, Figurita):-
   tiene(Persona, Figurita, _).
