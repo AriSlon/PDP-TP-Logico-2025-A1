@@ -23,7 +23,6 @@ recibioCanje(pablito, toto(lala, [2], [])).
 recibioCanje(lala, canje(pablito, [5], [])).
 recibioCanje(toto, canje(pablito, [6], [])).
 
-
 % popularidad(personaje, puntaje)
 
 popularidad(kitty, 5).
@@ -51,8 +50,6 @@ imagen(9, brillante(littleTwinStars)).
 
 imagen(8, basica(ListaDeTodosLosPersonajes)):-
     findall(Personaje, popularidad(Personaje,_), ListaDeTodosLosPersonajes).
-
-
 
 coleccionista(Persona):- 
   tiene(Persona, _, _).
@@ -149,6 +146,14 @@ cuanInteresanteEs(Persona, canje(_, FiguritasRecibidas, _), NivelDeInteres):-
   coleccionista(Persona),
   nivelDeInteres(Persona, FiguritasRecibidas, NivelDeInteres).
 
+nivelDeInteres(Persona, Figuritas, NivelDeInteres):-
+  interesBase(Persona, Figuritas, NivelDeInteresBase),
+  bonusDeInteres(Figuritas, NivelDeInteresBase, NivelDeInteres).
+
+nivelDeInteres(Persona, Figuritas, NivelDeInteres):-
+  noHayNingunaRara(Figuritas),
+  interesBase(Persona, Figuritas, NivelDeInteres).  
+
 interesBase(Persona, Figuritas, NivelDeInteres):-
   findall(Atractivo, (member(Figurita, Figuritas), not(tieneFigurita(Persona, Figurita)), imagen(Figurita, Imagen), atractivo(Imagen, Atractivo)), ListaDeAtractivos),
   sum_list(ListaDeAtractivos, NivelDeInteres).
@@ -160,14 +165,6 @@ bonusDeInteres(Figuritas, NivelDeInteresBase, NivelDeInteres):-
 
 noHayNingunaRara(Figuritas):-
   not((member(Figurita, Figuritas), esRara(Figurita))).
-
-nivelDeInteres(Persona, Figuritas, NivelDeInteres):-
-  interesBase(Persona, Figuritas, NivelDeInteresBase),
-  bonusDeInteres(Figuritas, NivelDeInteresBase, NivelDeInteres).
-
-nivelDeInteres(Persona, Figuritas, NivelDeInteres):-
-  noHayNingunaRara(Figuritas),
-  interesBase(Persona, Figuritas, NivelDeInteres).  
 
 tieneFiguritasQueDiceTener(Persona, Figuritas):- 
   coleccionista(Persona), 
@@ -219,88 +216,45 @@ esAmenaza(Persona, Canjes):-
   haceNegocio(Persona, Canje),
   forall(member(OtroCanje, Canjes), saleGanando(Persona, OtroCanje)).
 
-/*Encontrar los posibles canjes válidos que podría hacer una persona con otra para conseguir 
-algunas figuritas, dando a cambio al menos una figurita que tenga repetida y teniendo en cuenta 
-que la otra persona estaría dispuesta a hacer el canje según cuál (o cuáles) sean sus estilos de 
-coleccionismo. Con que se verifique que la persona posea alguna de estos estilos es suficiente: 
-a.  clasico: No tiene ninguna de las figuritas que recibiría 
-b.  descartador: Sólo estaría entregando figuritas repetidas 
-c.  cazafortunas: Alguna de las figuritas que recibiría es valiosa 
-d.  urgido: Recibiría al menos una figurita que necesita con urgencia
-*/
+posiblesCanjesValidos(Persona, OtraPersona, Estilo, intercambio(Persona, OtraPersona, ListaQueDa, ListaQueRecibe)) :-
+    coleccionista(Persona),
+    coleccionista(OtraPersona),
+    Persona \= OtraPersona,
+    findall(Figurita, tieneFigurita(Persona, Figurita), FiguritasTotalesPersona),
+    findall(Figurita, tieneFigurita(OtraPersona, Figurita), FiguritasTotalesOtraPersona),
+    generarFiguritas(FiguritasTotalesPersona, ListaQueDa),
+    ListaQueDa \= [],
+    member(FiguritaRepetida, ListaQueDa),
+    tieneRepetida(Persona, FiguritaRepetida),   
+    generarFiguritas(FiguritasTotalesOtraPersona, ListaQueRecibe),
+    ListaQueRecibe \= [],
+    intersection(ListaQueDa, ListaQueRecibe, []),
+    poseeEstilo(OtraPersona, Estilo, ListaQueDa, ListaQueRecibe).
 
-%%Debe poder generar canjes. Hay que hacer casos preestablecidos.
-estilo(juanchi, clasico).
-estilo(flor, cazafortunas).
-estilo(andy, descartador).
-estilo(toto, urgido).
+generarFiguritas([], []).
+generarFiguritas([X|Xs], [X|Ys]) :-
+    generarFiguritas(Xs, Ys).
+generarFiguritas([_|Xs], Ys) :-
+    generarFiguritas(Xs, Ys).
 
+poseeEstilo(Persona, clasico, FiguritasQueRecibe, _) :-
+    forall(member(Figurita, FiguritasQueRecibe), not(tieneFigurita(Persona, Figurita))).
 
-%%quiere que ya esten predefinidos. que canjes validos le mandes 2 personas y que si puede hacer el canje, que lo genere
-/* estiloColeccionismo(clasico, canje(Persona, _, FiguritasRecibidas)):-
-  forall(member(FiguritaRecibida, FiguritasRecibidas), not(tieneFigurita(Persona, FiguritaRecibida))).
+poseeEstilo(Persona, descartador, _, FiguritasQueDa) :-
+    forall(member(Figurita, FiguritasQueDa), tieneRepetida(Persona, Figurita)).
 
-estiloColeccionismo(descartador, canje(Persona, FiguritasEntregadas, _)):-
-  forall(member(FiguritaEntregada, FiguritasEntregadas), tieneRepetida(Persona, FiguritaEntregada)).
+poseeEstilo(_, cazafortunas, FiguritasQueRecibe, _ ) :-
+    member(Figurita, FiguritasQueRecibe),
+    esValiosa(Figurita).
 
-estiloColeccionismo(cazafortunas, canje(_, _, FiguritasRecibidas)):-
-  member(FiguritaRecibida, FiguritasRecibidas),
-  esValiosa(FiguritaRecibida).
+poseeEstilo(Persona, urgido, FiguritasQueRecibe, _) :-
+    member(Figurita, FiguritasQueRecibe),
+    necesitaConUrgencia(Persona, Figurita).
 
-estiloColeccionismo(urgido, canje(Persona, _, FiguritasRecibidas)):-
-  member(FiguritaRecibida, FiguritasRecibidas),
-  necesitaConUrgencia(Persona, FiguritaRecibida).*/
-
-canjeValido(PersonaRecibe, canje(Persona, FiguritasRecibidas, _)):-
-  estilo(PersonaRecibe, clasico),
-  forall(member(FiguritaRecibida, FiguritasRecibidas), not(tieneFigurita(Persona, FiguritaRecibida))).
-
-canjeValido(PersonaRecibe, canje(Persona, FiguritasRecibidas, _)):-
-  estilo(PersonaRecibe, cazafortunas),
-  member(FiguritaRecibida, FiguritasRecibidas),
-  esValiosa(FiguritaRecibida).
-
-canjeValido(PersonaRecibe, canje(Persona, _, FiguritasEntregadas)):-
-  estilo(PersonaRecibe, descartador),
-  forall(member(FiguritaEntregada, FiguritasEntregadas), tieneRepetida(Persona, FiguritaEntregada)).
-
-canjeValido(PersonaRecibe, canje(Persona, FiguritasRecibidas, _)):-
-  estilo(PersonaRecibe, urgido),
-  member(FiguritaRecibida, FiguritasRecibidas),
-  necesitaConUrgencia(Persona, FiguritaRecibida).
- 
-/*
-canjeValido(Persona, OtraPersona, canje(OtraPersona, FiguritasRecibidas, FiguritasEntregadas)):-
-  member(FiguritaRepetida, FiguritasEntregadas),
-  tieneRepetida(Persona, FiguritaRepetida),
-  estaDispuesta(canje(OtraPersona, FiguritasRecibidas, FiguritasEntregadas)).
-*/
-canjesValidos(Persona, OtraPersona, Canjes):-
-  findall(Figurita, tiene(Persona, Figurita, _), Figuritas),
-  findall(Figurita, tiene(OtraPersona, Figurita, _), Figuritas2),
-  member(FiguritaADar, Figuritas),
-  tieneRepetida(Persona, FiguritaADar),
-  esValido(Persona, canje(Dador, Figuritas2, Figuritas)),
-  findall(Canje, canjeValido(OtraPersona, Canje), Canjes).
-
-
-/*
-esValido(_, paquete(Figuritas)):-
-  forall(member(Figurita, Figuritas), figurita(Figurita)).
-
-esValido(Persona, canje(Dador, FiguritasRecibidas, FiguritasEntregadas)):-
-  tieneFiguritasQueDiceTener(Persona, FiguritasEntregadas),
-  tieneFiguritasQueDiceTener(Dador, FiguritasRecibidas).
-
-tieneFiguritasQueDiceTener(Persona, Figuritas):- 
-  coleccionista(Persona), 
-  forall(member(Figurita, Figuritas), tieneFigurita(Persona, Figurita)).
-*/
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Pruebas
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
 
 :- begin_tests(tp).
 
@@ -419,27 +373,18 @@ test('Pablito no es amenaza con canjes donde no hace negocio', fail) :-
 
 %%%%%%%%%%%%% PUNTO 12 %%%%%%%%%%%%%%%%%%%%
 
-/*
-  estos test estan comentados porque tenemos dudas respecto a la funcionalidad de algunas funciones 
-  respecto a si se van a modificar o no
-  
-test('Juanchi esta dispuesto a cambiar con Andy la figurita 1 por la 9', nondet):-
-  estaDispuesta(juanchi, canje(andy, [1],[9])).
+test('Es un canje valido que Andy de la 1 y Flor de la 5 con estilo clasico', nondet) :-
+    posiblesCanjesValidos(andy, flor, clasico,intercambio(andy, flor, [1], [2])).
 
-test('Juanchi esta dispuesto a cambiar con Andy la figurita 3 por la 9', fail):-
-  estaDispuesta(juanchi, canje(andy, [3],[9])).
+test('No existe un canje valido entre toto y lala', fail) :-
+    posiblesCanjesValidos(toto, lala, _, _).
 
-test('Andy esta dispuesto a cambiar con Juanchi la figurita 4 por la 3', fail):-
-  estaDispuesta(andy, canje(juanchi, [4],[3])).
-*/
+test('Es un canje valido que Flor de la 5 y la 2 y Toto de la 1 con estilo cazafortunas', nondet) :-
+posiblesCanjesValidos(flor, pablito, cazafortunas, intercambio(flor, pablito, [5,2], [1])). 
 
-%test('Bobby esta dispuesto a entregarle las figuritas 3 y 4 a pablito a cambio de la figurita 1', fail):-
- % canjeValido2(bobby, pablito, canje(bobby,[3,4] ,[1])).
-
-/*
-
-canjeValido2(Persona,OtraPersona,canje(Persona, FiguritasRecibidas,FiguritasEntregadas)).
-
-*/
+test('Es un canje valido que Flor de la 5 y Toto de la 16 con estilo urgido', nondet) :-
+    posiblesCanjesValidos(flor, toto, urgido, intercambio(flor, toto, [5], [6])).
 
 :- end_tests(tp).
+
+    
